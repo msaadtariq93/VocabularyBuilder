@@ -5,7 +5,7 @@
    - Everything else (fonts, icons) is saved-copy first, so it appears instantly.
    After changing a font, an icon or the manifest: bump CACHE. New words, drawings or page changes need no bump.
    Other apps on the same site have their own caches: only names starting with "vocab-" are ever touched here. */
-var CACHE = 'vocab-v3';
+var CACHE = 'vocab-v4';
 var FILES = [
   './',
   'words.js',

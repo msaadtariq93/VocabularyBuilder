@@ -15,11 +15,6 @@
   "categories": ["education"],
   "prefer_related_applications": false,
   "related_applications": [{ "platform": "webapp", "url": "https://msaadtariq.com/vocabularybuilder/manifest.webmanifest" }],
-  "shortcuts": [
-    { "name": "Practise today", "url": "./?open=practise" },
-    { "name": "New words", "url": "./?open=new" },
-    { "name": "All words", "url": "./?open=all" }
-  ],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
@@ -29,7 +24,7 @@
   ],
   "screenshots": [
     { "src": "screenshots/phone-card.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "A word card with its picture and meaning" },
-    { "src": "screenshots/phone-home.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "Home: new words and all words" },
+    { "src": "screenshots/phone-home.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "All the words, with a search box" },
     { "src": "screenshots/wide-card.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "A word card on a tablet or computer" }
   ]
 }

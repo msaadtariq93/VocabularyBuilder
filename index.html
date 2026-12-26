@@ -15,7 +15,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>My Word Cards</title>
   <meta name="description" content="Difficult English words as picture cards: the meaning in English and in your own language, when to use each word, examples and forms. Works offline." />
-  <meta name="theme-color" content="#FFC93C" />   <!-- splash yellow; Home sets the page colour once the splash fades -->
+  <meta name="theme-color" content="#FFC93C" />   <!-- splash yellow; the script sets the page colour once the splash fades -->
   <meta name="color-scheme" content="light" />
   <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -57,7 +57,7 @@
     }
 
     /* ===== Launch splash: sunny yellow (same as the manifest background_color, so it follows the phone's own
-       launch screen without a flash), the bobbing book and three bouncing dots. Fades out once Home is ready. ===== */
+       launch screen without a flash), the bobbing book and three bouncing dots. Fades out once the list is ready. ===== */
     .splash {
       position: fixed; inset: 0; z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
@@ -223,7 +223,6 @@
       --ease-out: cubic-bezier(.2,.8,.3,1);
       --ease-pop: cubic-bezier(.3,1.4,.5,1);
 
-      --round-lg: 76px;
       --round-md: 56px;
     }
 
@@ -275,8 +274,6 @@
       transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
     }
     .round .od-icon { --od-icon-size: 28px; }
-    .round.is-lg { width: var(--round-lg); height: var(--round-lg); box-shadow: var(--sticker) rgba(14,22,64,.22); }
-    .round.is-lg .od-icon { --od-icon-size: 36px; }
     .round.is-ink { background: var(--c-ink); color: #FFFFFF; box-shadow: var(--sticker) var(--c-ink-shadow); }
     .round:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
     .round:disabled { opacity: .35; cursor: not-allowed; transform: none; box-shadow: none; }
@@ -288,57 +285,9 @@
     .screen { animation: fade-in var(--dur-med) var(--ease-out); }
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-    /* ---------- home ---------- */
-    .home-body { display: flex; flex-direction: column; padding: var(--sp-5) var(--sp-5) var(--sp-5); }
-    .cat-grid { --od-cols: 2; --od-gap: 16px; list-style: none; margin: auto 0; padding: 0 0 var(--sp-2); row-gap: 20px; }
-    .cat-grid > .is-wide { grid-column: 1 / -1; }
-    .cat-tile {
-      position: relative;
-      display: grid;
-      width: 100%;
-      height: 100%;
-      grid-template-rows: auto 1fr;
-      gap: var(--sp-2);
-      padding: var(--sp-2) var(--sp-2) var(--sp-3);
-      border: 0;
-      border-radius: var(--r-lg);
-      background: var(--cat);
-      color: var(--c-ink);
-      box-shadow: var(--sticker) var(--cat-deep);
-      text-align: center;
-      cursor: pointer;
-      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-    }
-    .cat-tile > * { display: block; }
-    .cat-tile:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--cat-deep); }
-    @media (hover: hover) { .cat-tile:hover { transform: translateY(-3px) rotate(-1deg); } }
-    .cat-thumb { overflow: hidden; border-radius: calc(var(--r-lg) - 6px); background: var(--c-surface); }
-    .cat-thumb img { --od-ratio: 1 / 1; }
-    .cat-thumb svg { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
-    .cat-name {
-      align-self: center;
-      font-family: var(--font-display);
-      font-size: var(--fs-lg);
-      font-weight: 600;
-      line-height: 1.2;
-      color: var(--c-ink);
-    }
-    .cat-count { display: block; font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; }
-    /* Practise today comes first and is twice as wide: picture beside the name */
-    .is-wide .cat-tile { grid-template-columns: 42% 1fr; grid-template-rows: auto; align-items: center; gap: var(--sp-3); padding: var(--sp-2); text-align: left; }
-    .is-wide .cat-name { font-size: var(--fs-xl); }
-    .home-foot { padding-top: var(--sp-8); text-align: center; color: var(--c-ink-soft); font-size: var(--fs-sm); font-weight: 700; }
-    .home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
-    .small-pill {
-      display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-5);
-      border: 0; border-radius: var(--r-pill); background: transparent; box-shadow: inset 0 0 0 3px var(--c-ink);
-      font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; cursor: pointer;
-    }
-    :where(.app) .small-pill { color: var(--c-ink); }
-    .small-pill.is-solid { background: var(--c-ink); color: #FFFFFF; box-shadow: none; }
-
-    /* ---------- all words: a list with a search box ---------- */
+    /* ---------- the first screen: every word, with a search box ---------- */
     .list-head { padding: var(--sp-3) var(--sp-4) var(--sp-3); }
+    .list-side { flex: none; width: var(--round-md); }     /* the same on both sides, so the title stays centred */
     .search { position: relative; margin-top: var(--sp-3); }
     .search > svg { position: absolute; left: 18px; top: 50%; margin-top: -12px; pointer-events: none; }
     .search input {
@@ -359,13 +308,16 @@
     }
     .list-word:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
     .list-word strong { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; }
+    /* your last answer: a green tick (Know) or an arrow going round (Practise) */
+    .word-mark { flex: none; width: 26px; height: 26px; margin-left: auto; padding: 4px; border-radius: 50%; background: var(--c-check); color: #FFFFFF; }
+    .word-mark.is-practise { background: #FFE0B8; color: #A34B00; }
     .list-none { padding: var(--sp-8) var(--sp-4); text-align: center; color: var(--c-ink-soft); font-weight: 700; }
 
     /* the kind of word: one colour each */
     .kind { --k: #E3E9F8; flex: none; display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: var(--k); font-size: 14px; font-weight: 800; line-height: 1.5; }
     .k-noun { --k: #FFD766; } .k-verb { --k: #8FE0B0; } .k-adjective { --k: #FFB3CB; } .k-adverb { --k: #9BDCFF; }
 
-    /* ---------- a deck ---------- */
+    /* ---------- the cards ---------- */
     .deck-head { padding: var(--sp-3) var(--sp-4) var(--sp-2); }
     .deck-title {
       text-align: center;
@@ -385,7 +337,7 @@
     }
     .progress li.is-seen { background: var(--c-surface); }
     .progress li.is-current { background: var(--c-ink); transform: scaleY(1.35); }
-    /* long decks: one bar that fills up instead of a segment for every word */
+    /* many words: one bar that fills up instead of a segment for every word */
     .progress li.is-bar { position: relative; overflow: hidden; }
     .progress li.is-bar::after { content: ""; position: absolute; inset: 0; width: var(--done); border-radius: inherit; background: var(--c-ink); transition: width var(--dur-med) var(--ease-out); }
     .ico { display: grid; }
@@ -507,51 +459,7 @@
     .answer-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(14,22,64,.3); }
     @media (max-width: 359px) { .app .native:not([lang="ur"]) { font-size: calc(var(--t) + 2px); } .answer-btn { font-size: 20px; } .answer-btn .od-icon { --od-icon-size: 20px; } }
 
-    /* ---------- done ---------- */
-    .done-body { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding: var(--sp-8) var(--sp-6); text-align: center; }
-    .done-body > :first-child { margin-top: auto; }
-    .done-body > :last-child { margin-bottom: auto; }
-    .done-mark {
-      display: grid;
-      place-items: center;
-      width: 144px;
-      height: 144px;
-      border-radius: 50%;
-      background: var(--c-surface);
-      color: var(--c-check);
-      box-shadow: 0 8px 0 var(--cat-deep);
-      animation: pop var(--dur-med) var(--ease-pop);
-    }
-    .done-mark .od-icon { --od-icon-size: 80px; }
-    @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
-    .done-title { font-family: var(--font-display); font-size: var(--fs-title); font-weight: 700; line-height: 1.1; color: var(--c-ink); }
-    /* another deck, as a big tile: one tap opens it */
-    .done-body > .round { flex: none; }
-    .done-next { flex: none; width: min(220px, 60vw); height: auto; margin-top: var(--sp-2); }
-    /* two choices side by side: the words still being learned, and another deck */
-    .done-choices { display: flex; justify-content: center; gap: var(--sp-4); width: 100%; }
-    .done-choices.is-two .done-next { width: min(170px, calc((100% - var(--sp-4)) / 2)); }
-    /* Get-the-app hint: quiet, below the Home button, so the tiles stay the big targets */
-    .done-install {
-      display: flex; align-items: center; gap: var(--sp-3);
-      width: min(340px, 100%); padding: var(--sp-2);
-      border: 0; border-radius: var(--r-xl); background: rgba(255,255,255,.92); color: var(--c-ink);
-      font-family: var(--font-body); text-align: left; cursor: pointer;
-      box-shadow: 0 4px 0 rgba(14,22,64,.12);
-      animation: sheet-in var(--dur-med) var(--ease-pop) .6s both;
-    }
-    .done-install[hidden] { display: none; }
-    .done-install img { flex: none; border-radius: 12px; }
-    .done-install-text { flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.25; }
-    .done-install-text strong { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; }
-    .done-install-text span { font-size: var(--fs-sm); font-weight: 700; opacity: .7; }
-    .done-install-go {
-      flex: none; padding: 10px 18px; border-radius: var(--r-pill); background: var(--c-ink); color: #FFFFFF;
-      font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600;
-    }
-    /* while the hint is hidden, the Home button is the last thing shown, so it keeps the bottom margin that centres the column */
-    .done-body > :has(+ .done-install[hidden]) { margin-bottom: auto; }
-    /* ---------- install popup (asks again now and then until installed) ---------- */
+    /* ---------- install popup ---------- */
     .sheet {
       width: min(400px, calc(100vw - 32px));
       margin: auto auto calc(16px + env(safe-area-inset-bottom, 0px));
@@ -580,7 +488,7 @@
     .install-go { background: var(--c-ink); color: #FFFFFF; }
     @media (min-width: 641px) and (min-height: 700px) { .card-open { --t: 19px; gap: 12px; padding: 20px 24px 24px; } .card-open.is-snug { --t: 16px; gap: 8px; } .card-open.is-tight { --t: 15px; } .word { font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 56px); } }
     /* ---------- the three dots at the top right of a card: a small menu to pick a language ---------- */
-    /* small and faint on purpose: there for those who want it, while the eye stays on the card. Same size as Home, so the title stays centred */
+    /* small and faint on purpose: there for those who want it, while the eye stays on the card. Same size as the arrow, so the title stays centred */
     .card-more { flex: none; display: grid; place-items: center; width: var(--round-md); height: var(--round-md); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--c-ink); opacity: .5; cursor: pointer; }
     .card-more:focus-visible, .card-more:active, .card-more[aria-expanded="true"] { opacity: 1; }
     @media (hover: hover) { .card-more:hover { opacity: 1; } }
@@ -624,17 +532,10 @@
     /* ---------- phone turned sideways: the meaning on the left, how to use it on the right ---------- */
     @media (orientation: landscape) and (max-height: 540px) {
       .app { max-width: 900px; }
-      .home-body { padding-block: var(--sp-3); }
-      .cat-grid { --od-cols: 3; }
-      .cat-grid.has-wide { --od-cols: 4; }
-      .cat-grid > .is-wide { grid-column: span 2; }
-      .cat-grid .cat-thumb svg { aspect-ratio: auto; height: min(150px, 38vh); }
-      .is-wide .cat-tile { grid-template-columns: 1fr 1fr; }
-      .home-foot { padding-top: var(--sp-4); }
       .list-head { display: flex; align-items: center; gap: var(--sp-4); padding-block: var(--sp-2); }
       .list-head > .od-row { flex: none; }
       .list-head .deck-title { flex: none; }
-      .list-head .od-spacer { display: none; }
+      .list-head .list-side { width: auto; } .list-head .list-side:first-child { display: none; } .list-head .round { width: 48px; height: 48px; }
       .search { flex: 1; margin-top: 0; }
       .search input { height: 48px; } .search-clear { top: 2px; }
       .deck-head { padding-block: var(--sp-2) 0; }
@@ -665,15 +566,6 @@
       .answers { padding-block: var(--sp-1) var(--sp-3); }
       .answer-btn { min-height: 48px; }
       @media (max-height: 370px) { .front-text { gap: 5px; } .front-word { font-size: clamp(26px, calc(100cqw / (var(--n) * .58)), 38px); } .is-least .card-col { gap: 2px; } .app .is-least .native[lang="ur"] { font-size: 19px; line-height: 1.6; } }
-      /* sideways Done: no big tick (the words say it), smaller tiles, so it all fits */
-      .done-body { flex-flow: row wrap; justify-content: center; align-content: safe center; gap: var(--sp-3) var(--sp-4); padding-block: var(--sp-3); }
-      .done-body > :first-child, .done-body > :last-child { margin-block: 0; }
-      .done-title { width: 100%; }
-      .done-mark { display: none; }
-      .done-title { font-size: var(--fs-xl); }
-      .done-next, .done-choices.is-two .done-next { width: 150px; margin-top: 0; }
-      .done-next .cat-name { font-size: var(--fs-md); }
-      .done-body .round.is-lg { width: 60px; height: 60px; }
     }
 
     /* ---------- coach marks (first time only) ----------
@@ -775,7 +667,7 @@
   </script>
 </head>
 <body>
-      <!-- Launch splash (decorative): removed by the script once Home is drawn and the fonts are in -->
+      <!-- Launch splash (decorative): removed by the script once the list is drawn and the fonts are in -->
       <div class="splash" id="splash" aria-hidden="true">
         <svg class="splash-mark" viewBox="26 40 188 116" width="188" height="116"><g transform="translate(120 96)"><clipPath id="bk1"><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z"/></clipPath><g clip-path="url(#bk1)"><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="#3375d6"/><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="#3D8BFF" transform="translate(-4 -4)"/></g><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="bk2"><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z"/></clipPath><g clip-path="url(#bk2)"><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="#d6d6d6"/><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="#FFFFFF" transform="translate(4 -3)"/></g><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="bk3"><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z"/></clipPath><g clip-path="url(#bk3)"><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="#d6d6d6"/><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="#FFFFFF" transform="translate(-5 -3)"/></g><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-60 -24Q-38 -30 -18 -20M-60 -6Q-38 -12 -18 -2M-60 12Q-38 6 -18 16" fill="none" stroke="#B9C3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 -24Q38 -30 18 -20M60 -6Q38 -12 18 -2M60 12Q38 6 18 16" fill="none" stroke="#B9C3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
         <p class="splash-name" id="splash-name"></p>
@@ -789,31 +681,14 @@
       <main class="shell" id="shell">
         <div class="app" id="app">
 
-          <!-- Home -->
-          <section class="screen od-screen" id="screen-home" aria-labelledby="home-title">
-            <header><h1 class="visually-hidden" id="home-title" tabindex="-1"></h1></header>
-            <div class="od-scroll home-body">
-              <ul class="cat-grid od-grid" id="tiles"></ul>
-              <footer class="home-foot">
-                <div class="home-actions">
-                  <!-- Always-there way to get the app, hidden once installed -->
-                  <button type="button" class="small-pill is-solid" id="home-install">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-                    Install
-                  </button>
-                </div>
-              </footer>
-            </div>
-            <div></div>
-          </section>
-
-          <!-- All words -->
-          <section class="screen od-screen" id="screen-list" aria-labelledby="list-title" hidden>
+          <!-- The first screen: every word -->
+          <section class="screen od-screen" id="screen-list" aria-labelledby="list-title">
             <header class="list-head">
               <div class="od-row">
-                <button type="button" class="round od-fixed" id="list-home" aria-label="Home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
-                <h1 class="deck-title od-fill" id="list-title" tabindex="-1">All words</h1>
-                <span class="od-spacer" style="width: var(--round-md)"></span>
+                <span class="list-side"></span>
+                <h1 class="deck-title od-fill" id="list-title" tabindex="-1"></h1>
+                <!-- Always-there way to get the app, hidden once installed -->
+                <span class="list-side"><button type="button" class="round" id="list-install" aria-label="Install the app"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span>
               </div>
               <div class="search">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>
@@ -825,12 +700,12 @@
             <p class="visually-hidden" id="list-count" role="status"></p>
           </section>
 
-          <!-- A deck, one card at a time -->
+          <!-- The words, one card at a time -->
           <section class="screen od-screen" id="screen-deck" aria-labelledby="deck-title" hidden>
             <header>
               <div class="deck-head od-row">
-                <button type="button" class="round od-fixed" id="deck-back" aria-label="Home">
-                  <span class="ico" id="deck-back-home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span><span class="ico" id="deck-back-list" hidden><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
+                <button type="button" class="round od-fixed" id="deck-back" aria-label="Back to the words">
+                  <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
                 </button>
                 <h1 class="deck-title od-fill" id="deck-title" tabindex="-1"></h1>
                 <button type="button" class="card-more" id="deck-lang" aria-haspopup="dialog" aria-expanded="false" aria-controls="lang-sheet">
@@ -858,37 +733,16 @@
             </div>
 
             <footer class="answers is-off" id="answers">
-              <button type="button" class="answer-btn" id="still-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Again</button>
+              <button type="button" class="answer-btn" id="practise-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Practise</button>
               <button type="button" class="answer-btn is-know" id="know-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Know</button>
             </footer>
           </section>
 
-          <!-- Done -->
-          <section class="screen od-screen" id="screen-done" aria-labelledby="done-title" hidden>
-            <div></div>
-            <div class="od-scroll done-body">
-              <div class="done-mark" aria-hidden="true"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-              <h1 class="done-title" id="done-title" tabindex="-1">All done!</h1>
-              <!-- up to two choices: this round's "Again" words again, and another deck -->
-              <div class="done-choices">
-                <button type="button" class="cat-tile done-next" id="done-again" hidden></button>
-                <button type="button" class="cat-tile done-next" id="done-other"></button>
-              </div>
-              <button type="button" class="round is-lg" id="done-home" aria-label="Home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
-              <!-- Get the app, at a calm moment; only while the app is not installed (see "Install popup" in the script) -->
-              <button type="button" class="done-install" id="done-install" hidden>
-                <img src="icons/icon-192.png" width="44" height="44" alt="" />
-                <span class="done-install-text"><strong>Get the app</strong><span>Full screen, offline</span></span>
-                <span class="done-install-go" id="done-install-go" aria-hidden="true">Install</span>
-              </button>
-            </div>
-            <div></div>
-          </section>
         </div>
 
         <!-- The language menu: opened from the three dots at the top right of a card, never by itself -->
         <dialog class="card-menu" id="lang-sheet" aria-label="Show the meaning in"></dialog>
-        <!-- Install popup: opened from Home or the Done screen, only while the app is not installed -->
+        <!-- Install popup: opened from the button on the first screen, only while the app is not installed -->
         <dialog class="sheet" id="install-sheet" aria-labelledby="install-title" aria-describedby="install-text">
           <img src="icons/icon-192.png" width="72" height="72" alt="" />
           <h2 class="install-title" id="install-title">Get the app</h2>
@@ -926,20 +780,10 @@
       byId[w.id] = byWord[w.word.toLowerCase()] = w;
       return true;
     }).sort(function (a, b) { return a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }); });
-    var LAST_BATCH = WORDS.reduce(function (n, w) { return Math.max(n, w.batch || 0); }, 0);
-
-    /* The decks. Each has its own crayon colour and a drawing for its tile (TILE_ART in pictures.js). */
-    var DECKS = {
-      practise: { id: 'practise', name: 'Practise today', crayon: 'grass', art: 'practise', words: dueWords },
-      fresh: { id: 'fresh', name: 'New words', crayon: 'sun', art: 'fresh', words: function () { return (window.VOCAB_WORDS || []).filter(function (w) { return byId[w.id] === w && (w.batch || 0) === LAST_BATCH; }); } },
-      all: { id: 'all', name: 'All words', crayon: 'ocean', art: 'all', words: function () { return WORDS; } },
-      again: { id: 'again', name: 'Again', crayon: 'coral', art: 'again', words: function () { return state.still.map(function (id) { return byId[id]; }); } }
-    };
-
     /* ================= Storage (falls back to memory) =================
-       vb.progress  { word id: { step, due, last } }: see "When a word comes back"
+       vb.progress  { word id: { last } }: your last answer, 'know' or 'practise' (older visits saved 'still' for practise)
        vb.lang      the language shown beside the English meaning; none until one is chosen
-       vb.howto, vb.installAsks, vb.installHave: the coach marks and the install popup */
+       vb.howto, vb.installHave: the coach marks and the install popup */
     var memory = {};
     var store = {
       get: function (k, fallback) {
@@ -956,27 +800,20 @@
       try { if (window.ANALYTICS_ON) window.gtag('event', name, params || {}); } catch (e) { /* analytics unavailable */ }
     }
 
-    /* ================= When a word comes back =================
-       "Know" brings a word back after 1 day, then 3, 7, 14 and 30 (and every 30 from then on).
-       "Again" puts it back to 1 day. step is the word's place in STEPS; due is a local day number.
-       "Know" moves a word on only when it is due (or new), so going through a deck twice in a day changes nothing. */
-    var STEPS = [1, 3, 7, 14, 30];
+    /* ================= Know and Practise =================
+       The answer only puts a small mark beside the word in the list. No days, no rounds: every word is always there. */
     var progress = store.get('vb.progress', {});
     if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};
-    function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
     function saveAnswer(id, knows) {
-      var p = progress[id], now = today();
-      if (!knows) p = { step: 0, due: now + STEPS[0] };
-      else if (!p) p = { step: 0, due: now + STEPS[0] };
-      else if (p.due <= now) { var s = Math.min((p.step || 0) + 1, STEPS.length - 1); p = { step: s, due: now + STEPS[s] }; }
-      p.last = knows ? 'know' : 'still';
-      progress[id] = p;
+      progress[id] = { last: knows ? 'know' : 'practise' };
       store.set('vb.progress', progress);
     }
-    function dueWords() {
-      var now = today();
-      return WORDS.filter(function (w) { return progress[w.id] && progress[w.id].due <= now; })
-        .sort(function (a, b) { return progress[a.id].due - progress[b.id].due; });
+    function markHtml(w) {
+      var last = progress[w.id] && progress[w.id].last;
+      if (!last) return '';
+      var knows = last === 'know';
+      return '<svg class="word-mark' + (knows ? '' : ' is-practise') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + (knows ? 'You know this' : 'Keep practising') + '">' +
+        (knows ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4"/><path d="M19.8 3.5v4.3h-4.3"/>') + '</svg>';
     }
 
     /* ================= Elements ================= */
@@ -985,37 +822,26 @@
     var app = $('app');
     var rootEl = document.documentElement;
     var themeMeta = document.querySelector('meta[name="theme-color"]');
-    var screens = { home: $('screen-home'), list: $('screen-list'), deck: $('screen-deck'), done: $('screen-done') };
+    var screens = { list: $('screen-list'), deck: $('screen-deck') };
     var cardEl = $('card'), front = $('card-front'), openEl = $('card-open'), answers = $('answers');
     var dotsEl = $('deck-dots');
     var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
     var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     var SOUND = $('front-icon').innerHTML;
-    $('home-title').textContent = APP_NAME;
+    $('list-title').textContent = APP_NAME;
 
-    /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Again" this round;
-       trail: the cards underneath, while a word of the same family is open on top; depth: the deck's own place in the Back history */
-    var state = { deck: null, words: [], i: 0, revealed: false, still: [], parent: 'home', trail: [], depth: 0 };
+    /* words: the open cards in order; trail: the cards underneath, while a word of the same family is open on top;
+       depth: the first card's own place in the Back history */
+    var state = { words: [], i: 0, revealed: false, trail: [], depth: 0 };
 
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function words(n) { return n + (n === 1 ? ' word' : ' words'); }
-    function crayonVars(d) { return '--cat:var(--crayon-' + d.crayon + ');--cat-deep:var(--crayon-' + d.crayon + '-deep)'; }
 
-    /* The deck's colour fills the whole screen, and the phone's own status bar takes the same colour (theme-color). */
+    /* Behind a card the whole screen is blue (--cat), and the phone's own status bar takes the same colour (theme-color). */
     var GROUND = '#F4F8FF';
-    function setTheme(cat) {
-      if (cat) {
-        app.style.setProperty('--cat', 'var(--crayon-' + cat.crayon + ')');
-        app.style.setProperty('--cat-deep', 'var(--crayon-' + cat.crayon + '-deep)');
-        rootEl.style.setProperty('--screen-bg', 'var(--crayon-' + cat.crayon + ')');
-        var hex = getComputedStyle(rootEl).getPropertyValue('--crayon-' + cat.crayon).trim();
-        themeMeta.setAttribute('content', hex || GROUND);
-      } else {
-        app.style.removeProperty('--cat');
-        app.style.removeProperty('--cat-deep');
-        rootEl.style.removeProperty('--screen-bg');
-        themeMeta.setAttribute('content', GROUND);
-      }
+    function setTheme(onCard) {
+      if (onCard) rootEl.style.setProperty('--screen-bg', 'var(--cat)'); else rootEl.style.removeProperty('--screen-bg');
+      themeMeta.setAttribute('content', onCard ? getComputedStyle(rootEl).getPropertyValue('--crayon-ocean').trim() || GROUND : GROUND);
     }
     /* ================= The user's own language =================
        A card is in English. The faint dots at its top right add the word in one other language, and the choice is remembered. */
@@ -1057,50 +883,18 @@
     langSheet.addEventListener('close', closeLang);   /* the Escape key too */
 
     /* ================= Screens ================= */
-    var current = 'home';
-    var scrolls = { home: 0, list: 0 };   /* like a native app, Home and the list come back where you left them */
+    var current = 'list', listBody = $('list-body'), listScroll = 0;   /* like a native app, the list comes back where you left it */
     function showScreen(name, focusEl) {
-      if (name !== current) track('screen_view', { screen_name: name === 'home' ? 'Home' : name === 'list' ? 'All words' : (name === 'done' ? 'Finished: ' : 'Deck: ') + state.deck.name });
-      if (current in scrolls && name !== current) scrolls[current] = screens[current].querySelector('.od-scroll').scrollTop;
+      if (name !== current) track('screen_view', { screen_name: name === 'list' ? 'Words' : 'Card' });
+      if (current === 'list' && name !== 'list') listScroll = listBody.scrollTop;
       Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== name; });
       current = name;
       if (name !== 'deck') coachStop();
-      if (name in scrolls) screens[name].querySelector('.od-scroll').scrollTop = scrolls[name];
+      if (name === 'list') listBody.scrollTop = listScroll;
       if (focusEl) focusEl.focus({ preventScroll: true });
     }
 
-    /* ================= Home ================= */
-    function tileInner(d, count) {
-      var art = '';
-      try { art = '<svg viewBox="0 0 240 240" aria-hidden="true">' + window.TILE_ART[d.art]() + '</svg>'; } catch (e) { /* no drawings file: the name is enough */ }
-      return '<span class="cat-thumb">' + art + '</span><span class="cat-name">' + d.name + '<span class="cat-count">' + words(count) + '</span></span>';
-    }
-    function renderHome() {
-      var due = DECKS.practise.words().length;
-      $('tiles').classList.toggle('has-wide', due > 0);
-      $('tiles').innerHTML = [DECKS.practise, DECKS.fresh, DECKS.all].map(function (d) {
-        var n = d.words().length;
-        if (!n) return '';                       /* Practise today shows only when a word is due */
-        return '<li' + (d.id === 'practise' ? ' class="is-wide"' : '') + '><button type="button" class="cat-tile" data-deck="' + d.id + '" style="' + crayonVars(d) + '">' + tileInner(d, n) + '</button></li>';
-      }).join('');
-    }
-    $('tiles').addEventListener('click', function (e) {
-      var btn = e.target.closest('.cat-tile');
-      if (!btn) return;
-      var id = btn.getAttribute('data-deck');
-      if (id === 'all') openList(); else openDeck(DECKS[id], DECKS[id].words(), 0, 'home');
-    });
-    function showHome() {
-      stopSpeech();
-      var id = state.deck ? state.deck.id : null;
-      setTheme(null);
-      renderHome();
-      var tile = id ? $('tiles').querySelector('[data-deck="' + id + '"]') : null;
-      showScreen('home', tile || $('home-title'));
-      letSleep();
-    }
-
-    /* ================= All words ================= */
+    /* ================= The list of words ================= */
     var searchBox = $('search');
     function searchText(w) {
       return [w.word, w.meaning, (w.tr && w.tr[lang().id]) || ''].concat((w.forms || []).map(function (f) { return f[0]; }), w.find || []).join('\n').toLowerCase();
@@ -1115,53 +909,48 @@
       list.forEach(function (w) {
         var l = w.word.charAt(0).toUpperCase();
         if (l !== letter) { html += (letter ? '</ul>' : '') + '<h2 class="list-letter">' + esc(l) + '</h2><ul class="list-words">'; letter = l; }
-        html += '<li><button type="button" class="list-word" data-word="' + esc(w.id) + '"><strong lang="en-GB">' + esc(w.word) + '</strong>' + kind(w.type) + '</button></li>';
+        html += '<li><button type="button" class="list-word" data-word="' + esc(w.id) + '"><strong lang="en-GB">' + esc(w.word) + '</strong>' + markHtml(w) + kind(w.type) + '</button></li>';
       });
-      $('list-body').innerHTML = list.length ? html + '</ul>' : '<p class="list-none">' + (WORDS.length ? 'No words found.' : 'No words yet.') + '</p>';
+      listBody.innerHTML = list.length ? html + '</ul>' : '<p class="list-none">' + (WORDS.length ? 'No words found.' : 'No words yet.') + '</p>';
       $('list-count').textContent = searchBox.value ? words(list.length) + ' found' : '';
       $('search-clear').hidden = !searchBox.value;
     }
     function showList(focusId) {
       stopSpeech();
-      setTheme(null);
+      setTheme(false);
       renderList();
-      var row = focusId ? $('list-body').querySelector('[data-word="' + focusId + '"]') : null;
+      var row = focusId ? listBody.querySelector('[data-word="' + focusId + '"]') : null;
       showScreen('list', row || $('list-title'));
+      if (row) {                                 /* after sliding on through the cards, show the word that was open last */
+        var a = row.getBoundingClientRect(), b = listBody.getBoundingClientRect();
+        if (a.top < b.top + 50 || a.bottom > b.bottom) row.scrollIntoView({ block: 'center' });
+      }
       letSleep();
     }
-    function openList() {
-      searchBox.value = '';
-      scrolls.list = 0;
-      if (current === 'home') pushEntry('list'); else replaceEntry('list');
-      showList();
-    }
-    searchBox.addEventListener('input', function () { renderList(); $('list-body').scrollTop = 0; });
+    searchBox.addEventListener('input', function () { renderList(); listBody.scrollTop = 0; });
     searchBox.addEventListener('keydown', function (e) { if (e.key === 'Enter') searchBox.blur(); });   /* puts the phone's keyboard away */
     $('search-clear').addEventListener('click', function () { searchBox.value = ''; renderList(); searchBox.focus(); });
-    $('list-body').addEventListener('click', function (e) {
+    listBody.addEventListener('click', function (e) {
       var row = e.target.closest('[data-word]');
       if (!row) return;
       var list = found();
-      openDeck(DECKS.all, list, list.indexOf(byId[row.getAttribute('data-word')]), 'list');
+      openDeck(list, list.indexOf(byId[row.getAttribute('data-word')]));
     });
-    $('list-home').addEventListener('click', goHome);
 
-    /* ================= A deck ================= */
-    function openDeck(deck, list, at, parent, byLink) {
+    /* ================= The cards =================
+       They run through the list from the word that was tapped: all the words, or the ones the search found. */
+    function openDeck(list, at, byLink) {
       if (!list.length) return;
-      state.deck = deck;
       state.words = list.slice();
       state.i = Math.max(0, at || 0);
-      state.still = [];
-      state.parent = parent;
       state.trail = [];
-      track('deck_start', { deck: deck.id, total: list.length });
-      setTheme(deck);
+      track('deck_start', { total: list.length });
+      setTheme(true);
       renderDeckHead();
       dotsEl.innerHTML = list.length > 20 ? '<li class="is-bar"></li>' : list.map(function () { return '<li></li>'; }).join('');
       dotsEl.style.gap = list.length > 12 ? '3px' : '';
       renderCard(0);
-      if (current === 'done') replaceEntry('deck'); else pushEntry('deck');
+      pushEntry('deck');
       state.depth = depth;
       showScreen('deck', $('deck-title'));
       coachStart();
@@ -1169,13 +958,11 @@
       keepAwake();
     }
     function currentWord() { return state.words[state.i]; }
-    /* the title and the button at the top left: Home, or an arrow back to the list or to the card underneath */
+    /* the arrow at the top left goes back to the list, or to the card underneath */
     function renderDeckHead() {
-      var linked = state.trail.length > 0, arrow = linked || state.parent === 'list';
-      $('deck-title').textContent = linked ? 'Word family' : state.deck.name;
-      $('deck-back').setAttribute('aria-label', linked ? 'Back to ' + under().word : arrow ? 'Back to all words' : 'Home');
-      $('deck-back-home').hidden = arrow;
-      $('deck-back-list').hidden = !arrow;
+      var linked = state.trail.length > 0;
+      $('deck-title').textContent = linked ? 'Word family' : 'Words';
+      $('deck-back').setAttribute('aria-label', linked ? 'Back to ' + under().word : 'Back to the words');
       dotsEl.style.visibility = linked ? 'hidden' : '';
     }
 
@@ -1302,7 +1089,7 @@
     function reveal(again) {
       if (state.revealed) return;
       state.revealed = true;
-      if (!again) track('card_reveal', { word: currentWord().id, deck: state.deck.id });
+      if (!again) track('card_reveal', { word: currentWord().id });
       cardEl.classList.remove('is-shut', 'is-entering', 'from-left');
       front.hidden = true;
       $('front-pic').innerHTML = '';                /* one copy of the drawing at a time: its parts have ids */
@@ -1327,15 +1114,13 @@
       if (!state.revealed) return;
       var id = currentWord().id;
       saveAnswer(id, knows);
-      state.still = state.still.filter(function (x) { return x !== id; });
-      if (!knows) state.still.push(id);
-      track('card_answer', { word: id, setting_value: knows ? 'know' : 'still' });
+      track('card_answer', { word: id, setting_value: knows ? 'know' : 'practise' });
       go(1);
     }
     /* the answers appear near where Reveal was, so the second tap of a double tap must not count as an answer (detail is 0 for the keyboard) */
     function tooSoon(e) { return e.detail && Date.now() - revealedAt < 350; }
     $('know-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(true); });
-    $('still-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(false); });
+    $('practise-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(false); });
 
     /* Speech: British English to match the card spellings (trousers, pyjamas, mittens).
        Uses an en-GB voice when the device has one, otherwise any English voice. */
@@ -1406,44 +1191,22 @@
       if (state.trail.length) { closeLinked(1); stepBack(1); return; }
       var n = state.i + step;
       if (n < 0) return;
-      if (n >= state.words.length) { finish(); return; }
+      if (n >= state.words.length) {             /* after the last card: back to the list */
+        if (coach.step) coachFinish('deck_finished');
+        track('deck_complete', { total: n });
+        goBack();
+        return;
+      }
       state.i = n;
       renderCard(step);
       $('deck-title').focus({ preventScroll: true });   /* the button just used is hidden again */
       coachAfterGo();
     }
 
-    /* ================= Done ================= */
-    var otherDeck = null;
-    function finish() {
-      stopSpeech();
-      if (coach.step) coachFinish('deck_finished');
-      track('deck_complete', { deck: state.deck.id, total: state.words.length, still: state.still.length });
-      var again = $('done-again'), other = $('done-other'), id = state.deck.id;
-      again.hidden = !state.still.length;
-      if (state.still.length) { again.setAttribute('style', crayonVars(DECKS.again)); again.innerHTML = tileInner(DECKS.again, state.still.length); }
-      /* another deck: words that are due, then the new words, then the whole list */
-      otherDeck = [DECKS.practise, DECKS.fresh, DECKS.all].filter(function (d) { return d.id !== id && d.words().length; })[0] || DECKS.all;
-      if (id === 'again' && otherDeck.id === 'fresh') otherDeck = DECKS.all;   /* those were probably just done */
-      other.setAttribute('style', crayonVars(otherDeck));
-      other.innerHTML = tileInner(otherDeck, otherDeck.words().length);
-      other.parentNode.classList.toggle('is-two', !!state.still.length);
-      replaceEntry('done');
-      showScreen('done', $('done-title'));
-      offerInstallOnDone();
-      speak('All done!', 0.9);
-    }
-    $('done-again').addEventListener('click', function () { openDeck(DECKS.again, DECKS.again.words(), 0, state.parent); });
-    $('done-other').addEventListener('click', function () {
-      if (otherDeck.id !== 'all') openDeck(otherDeck, otherDeck.words(), 0, state.parent);
-      else if (state.parent === 'list') goBack();
-      else openList();
-    });
-    $('done-home').addEventListener('click', goHome);
-    $('deck-back').addEventListener('click', function () { if (state.trail.length) go(-1); else if (state.parent === 'list') goBack(); else goHome(); });
+    $('deck-back').addEventListener('click', function () { if (state.trail.length) go(-1); else goBack(); });
 
     /* ================= Back button (Android, browser) =================
-       Home is the first entry; the list, a deck and each family card opened from it add one. The screen always changes at once; history catches up afterwards. */
+       The list is the first entry; a card and each family card opened from it add one. The screen always changes at once; history catches up afterwards. */
     var depth = 0, expectingPop = false, popTimer = 0;
     function pushEntry(s) { depth++; try { history.pushState({ vb: s, depth: depth }, ''); } catch (e) {} }
     function replaceEntry(s) { try { history.replaceState({ vb: s, depth: depth }, ''); } catch (e) {} }
@@ -1455,12 +1218,11 @@
       popTimer = setTimeout(function () { expectingPop = false; }, 2000);   /* never swallow a real Back press later */
       try { history.go(-n); } catch (e) { expectingPop = false; }
     }
-    function goHome() { showHome(); stepBack(depth); }
-    function goBack() { showList(currentWord() && currentWord().id); stepBack(1); }     /* from a deck to the list it came from */
+    function goBack() { showList(currentWord().id); stepBack(1); }     /* from the cards to the list */
     if (history.state && history.state.vb) { try { history.replaceState(null, ''); } catch (e) {} }  /* fresh start after a reload */
     function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open'); }
     window.addEventListener('popstate', function (e) {
-      var s = (e.state && e.state.vb) || 'home';
+      var s = (e.state && e.state.vb) || 'list';
       var wanted = depth;
       depth = (e.state && e.state.depth) || 0;
       if (expectingPop) {
@@ -1477,8 +1239,8 @@
         if (extra > 0) closeLinked(extra); else if (extra < 0) stepBack(-extra);      /* Forward does not open one again */
         return;
       }
-      if (s === 'list') showList(state.deck && current === 'deck' && currentWord() ? currentWord().id : null);
-      else if (current !== 'home' || s !== 'home') { if (s !== 'home') { depth = 0; try { history.replaceState(null, ''); } catch (x) {} } showHome(); }
+      if (current === 'deck') showList(currentWord().id);
+      else if (s !== 'list') { depth = 0; try { history.replaceState(null, ''); } catch (x) {} }     /* Forward, from the list */
     });
 
     /* ================= Taps, slides and keys =================
@@ -1557,8 +1319,8 @@
          1  first card: guess the meaning, then tap Reveal  (waits for the card to open)
          2  the two answers: tap one                          (waits for the next card)
          3  slide the card: left for next, right for back      (shows it by moving the card; any tap, slide or answer ends it)
-       Step 3 is shown once: seeing it marks the tour done (vb.howto), as do Skip and finishing a deck, and it never
-       shows again on this device. Leaving a deck before step 3 just ends it for now, so it starts again next time.
+       Step 3 is shown once: seeing it marks the tour done (vb.howto), as do Skip and the last card, and it never
+       shows again on this device. Going back to the list before step 3 just ends it for now, so it starts again next time.
        Someone who already slides during step 1 is not shown step 3. */
     var coachEl = $('coach'), coachSpot = $('coach-spot'), coachTip = $('coach-tip'), coachHand = $('coach-hand'), coachRing = $('coach-ring');
     var coachNext = $('coach-next'), coachPrev = $('coach-prev');
@@ -1625,7 +1387,7 @@
       coachStill();
       $('coach-skip').textContent = s === 3 ? 'OK' : 'Skip';
       $('coach-text').textContent = s === 1 ? 'Guess the meaning, then tap \u201cReveal\u201d'
-                                  : s === 2 ? 'Tap \u201cAgain\u201d to practise it more, or \u201cKnow\u201d if you know it'
+                                  : s === 2 ? 'Tap \u201cKnow\u201d if you know it, or \u201cPractise\u201d to keep practising'
                                   : (isShort ? 'Slide the card left or right' : 'Slide to move between cards: left for next, right to go back');
       coachTip.className = 'coach-tip' + (isShort ? ' is-compact' : '');
       /* step 1 lights up Reveal; step 2 points at the two answers; step 3 lights up the whole card */
@@ -1706,54 +1468,23 @@
     window.addEventListener('scroll', coachReplace, true);   /* any scroller: small phones can scroll the card area */
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && coach.step && coachEl.classList.contains('is-on')) coachFinish('esc'); });
 
-    /* ================= Install popup and Done-screen hint (Android / desktop Chrome and Edge; iPhone and iPad) =================
-       Nothing ever pops up by itself. There is a button on Home and, at most once a visit, a "Get the app" hint under the
-       Done screen's choices; tapping either opens the popup. Asked again only after a growing wait since the last ask: 2 days, then 5, 10,
-       then every 21.
-
-       Never asked once the app is installed. How that is known:
+    /* ================= Install popup (Android / desktop Chrome and Edge; iPhone and iPad) =================
+       Nothing ever pops up by itself: the round button on the first screen opens it. The button goes once the app is installed.
+       How that is known:
        - inside the installed app: display-mode standalone/fullscreen (or navigator.standalone on iPhone);
-       - Chrome and Edge: they only send beforeinstallprompt while the app is NOT installed, so we only ask when
-         that event came this visit. That is proof, not a guess. appinstalled stops it for the rest of the visit;
+       - Chrome and Edge: appinstalled; and beforeinstallprompt comes only while the app is NOT installed;
        - Android Chrome: getInstalledRelatedApps also reports the installed app (manifest related_applications);
-       - iPhone and iPad: Safari has no way to tell (the home-screen app keeps its own separate storage), so the
-         popup there has "Installed": one tap and it never asks on this browser again (vb.installHave).
+       - iPhone and iPad: Safari has no way to tell, so the popup there has "Installed" (vb.installHave).
          If Chrome later offers an install after all (the app was removed), that "Installed" is forgotten.
        iPhone and iPad have no install dialog, so the popup explains Share → Add to Home Screen instead. */
     var installEvt = null;
-    var installShownThisVisit = false;   /* already offered this visit */
-    var askCountedThisVisit = false;     /* this visit's ask is already counted in vb.installAsks */
-    var installedHere = false;           /* installed, as far as this browser can tell (appinstalled, related apps) */
-    var doneHintLive = false;            /* the Done hint was offered this visit and not answered yet */
-    var ASK_AGAIN_DAYS = [0, 2, 5, 10, 21];
     var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     function isStandalone() {
       var mm = window.matchMedia;
       return (mm && (mm('(display-mode: standalone)').matches || mm('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;
     }
-    function installDue() {
-      var asks = store.get('vb.installAsks', { n: 0, at: 0 });
-      var wait = ASK_AGAIN_DAYS[Math.min(asks.n || 0, ASK_AGAIN_DAYS.length - 1)];
-      return Date.now() - (asks.at || 0) >= wait * 86400000;
-    }
-    /* not installed: proven on Chrome/Edge (the install offer came), assumed on iPhone/iPad unless they said "Installed" */
-    function notInstalled() {
-      if (isStandalone() || installedHere) return false;
-      if (installEvt) return true;
-      return isIOS && !store.get('vb.installHave', false);
-    }
-    function canOfferInstall() { return notInstalled() && !installShownThisVisit && installDue(); }
-    /* one ask a visit counts once, whether it was the popup, the Done hint, or the hint and then its popup */
-    function countAsk() {
-      if (askCountedThisVisit) return;
-      askCountedThisVisit = true;
-      var asks = store.get('vb.installAsks', { n: 0, at: 0 });
-      store.set('vb.installAsks', { n: (asks.n || 0) + 1, at: Date.now() });
-    }
-    function installHow() { return installEvt ? 'prompt' : isIOS ? 'ios' : 'menu'; }
-    function showInstallSheet(from) {
-      installShownThisVisit = true;
-      var how = installHow();
+    function showInstallSheet() {
+      var how = installEvt ? 'prompt' : isIOS ? 'ios' : 'menu';
       if (how === 'prompt') {
         $('install-text').textContent = 'Free, and it opens full screen with no browser bars. Works offline too.';
         $('install-go').textContent = 'Install';
@@ -1768,52 +1499,25 @@
         $('install-later').textContent = 'Installed';
       }
       installSheet.setAttribute('data-how', how);
-      var asks = store.get('vb.installAsks', { n: 0, at: 0 });
-      track('install_offer', { setting_value: how, source: from, replay: asks.n || 0 });
+      track('install_offer', { setting_value: how });
       if (typeof installSheet.showModal === 'function') installSheet.showModal();
       else installSheet.setAttribute('open', '');
     }
-    /* footer button: always there (until installed), opens the same sheet on demand */
-    var homeInstall = $('home-install');
-    homeInstall.hidden = isStandalone();
-    homeInstall.addEventListener('click', function () {
-      if (!dialogOpen()) showInstallSheet('footer');
-    });
-    /* Done-screen hint: called each time the Done screen opens */
-    var doneInstall = $('done-install');
-    function offerInstallOnDone() {
-      var show = notInstalled() && (doneHintLive || canOfferInstall());
-      doneInstall.hidden = !show;
-      if (!show || doneHintLive) return;
-      doneHintLive = true;
-      installShownThisVisit = true;
-      countAsk();                     /* seen counts as asked, so an ignored hint also waits before coming back */
-      var how = installHow();
-      $('done-install-go').textContent = how === 'prompt' ? 'Install' : 'How';
-      track('install_offer', { setting_value: how, source: 'done_hint', replay: (store.get('vb.installAsks', { n: 0 }).n || 1) - 1 });
-    }
-    doneInstall.addEventListener('click', function () { if (!dialogOpen()) showInstallSheet('done_hint'); });
+    var installBtn = $('list-install');
+    installBtn.hidden = isStandalone() || store.get('vb.installHave', false);
+    installBtn.addEventListener('click', function () { if (!dialogOpen()) showInstallSheet(); });
     function closeInstall(answer) {
-      countAsk();
-      doneHintLive = false;
-      doneInstall.hidden = true;
       if (answer) track('install_answer', { setting_value: answer });
-      if (!dialogOpen()) return;
+      if (!installSheet.hasAttribute('open')) return;
       if (typeof installSheet.close === 'function') installSheet.close();
       else installSheet.removeAttribute('open');
     }
-    function markInstalled() {
-      installedHere = true;
-      installEvt = null;
-      doneHintLive = false;
-      doneInstall.hidden = true;
-      homeInstall.hidden = true;
-    }
+    function markInstalled() { installEvt = null; installBtn.hidden = true; }
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();                          /* our own button asks instead */
       installEvt = e;
-      installedHere = false;
       store.set('vb.installHave', false);          /* the browser says it is not installed, whatever was said before */
+      installBtn.hidden = false;
     });
     $('install-go').addEventListener('click', function () {
       var evt = installEvt;
@@ -1825,20 +1529,21 @@
     });
     $('install-later').addEventListener('click', function () {
       if (installSheet.getAttribute('data-how') === 'prompt') { closeInstall('later'); return; }
-      store.set('vb.installHave', true);           /* "Installed": never ask on this browser again */
+      store.set('vb.installHave', true);           /* "Installed": no button on this browser again */
+      markInstalled();
       closeInstall('already_added');
     });
     installSheet.addEventListener('cancel', function () { closeInstall('esc'); });
     installSheet.addEventListener('click', function (e) { if (e.target === installSheet) closeInstall('outside'); });
     window.addEventListener('appinstalled', function () { track('app_installed'); markInstalled(); });
-    /* Android Chrome: if the app is already on this phone, the browser copy never asks and hides "Get the app" */
+    /* Android Chrome: if the app is already on this phone, the browser copy hides the button */
     if (!isStandalone() && navigator.getInstalledRelatedApps) {
       navigator.getInstalledRelatedApps().then(function (apps) { if (apps && apps.length) markInstalled(); }).catch(function () {});
     }
     /* ================= Full screen in the browser (Android Chrome, iPad) =================
-       The installed app already opens full screen. In a phone or tablet browser, the tap that opens a deck also
+       The installed app already opens full screen. In a phone or tablet browser, the tap that opens a card also
        hides the browser bars (browsers only allow full screen from a tap). The phone's Back button or a swipe
-       leaves it, and opening the next deck brings it back. Not on a desktop, where it would surprise. iPhone Safari
+       leaves it, and opening another card brings it back. Not on a desktop, where it would surprise. iPhone Safari
        has no full screen for pages, so there the install popup is the way to it. */
     var fsRoot = document.documentElement;
     var touchScreen = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
@@ -1852,8 +1557,8 @@
       } catch (e) {}
     }
 
-    /* ================= Keep the screen on during a deck =================
-       Reading a card can take a while; the screen should not dim meanwhile. Released on Home,
+    /* ================= Keep the screen on while a card is open =================
+       Reading a card can take a while; the screen should not dim meanwhile. Released on the list,
        and after 5 minutes without a tap, so a tablet left on a card still goes to sleep. */
     var wakeLock = null;
     var wakeIdleTimer = 0;
@@ -1885,7 +1590,7 @@
 
     /* ================= Start ================= */
     renderLang();
-    renderHome();
+    renderList();
 
     /* Launch splash: stays until the fonts are in (at most 1.5 s), and at least 0.7 s after the page
        started loading so the book never just flickers. Then it fades and the status bar takes the screen's own colour. */
@@ -1895,7 +1600,7 @@
       var capped = Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1500); })]);
       capped.then(function () {
         setTimeout(function () {
-          if (current === 'home' || current === 'list') themeMeta.setAttribute('content', GROUND);
+          if (current === 'list') themeMeta.setAttribute('content', GROUND);
           splash.classList.add('is-gone');
           setTimeout(function () { splash.remove(); }, 400);
         }, Math.max(0, 700 - performance.now()));
@@ -1904,21 +1609,17 @@
 
     if (isStandalone() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});   /* keep the progress when the phone runs low on space */
 
-    /* A phone keeps an installed app open for days: when it comes back to Home, show what is due today */
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && current === 'home') renderHome(); });
-    track('app_open', { words_total: WORDS.length, words_due: DECKS.practise.words().length, app_mode: isStandalone() ? 'installed' : 'browser' });
+    track('app_open', { words_total: WORDS.length, app_mode: isStandalone() ? 'installed' : 'browser' });
 
-    /* Links: ?open=practise, ?open=new or ?open=all (the home-screen shortcuts), and ?word=<id> for one card.
-       The address is tidied first, so Back goes Home and a reload does not reopen it. */
+    /* Links: ?word=<id> opens one card. The address is tidied first, so a reload does not reopen it.
+       (?open= came from the old home-screen shortcuts: it just opens the list.) */
     (function openLink() {
-      var address = new URL(location.href), open = address.searchParams.get('open'), word = byId[address.searchParams.get('word')];
-      if (!open && !address.searchParams.has('word')) return;
+      var address = new URL(location.href), word = byId[address.searchParams.get('word')];
+      if (!address.searchParams.has('open') && !address.searchParams.has('word')) return;
       address.searchParams.delete('open');
       address.searchParams.delete('word');
       try { history.replaceState(null, '', address.pathname + address.search); } catch (e) {}
-      if (word) openDeck(DECKS.all, WORDS, WORDS.indexOf(word), 'home', true);
-      else if (open === 'all') openList();
-      else if (open === 'practise' || open === 'new') { var d = open === 'new' ? DECKS.fresh : DECKS.practise; openDeck(d, d.words(), 0, 'home', true); }
+      if (word) openDeck(WORDS, WORDS.indexOf(word), true);
     })();
 
     /* Offline support. Registered after load so it never slows the first screen.

@@ -1011,38 +1011,8 @@
     }
   };
 
-  /* ================= Home tiles (each about 240 x 240, centred at 120 120) ================= */
-  function blankCard(x, y, w, h, turn, fill) { return '<g transform="rotate(' + turn + ' ' + (x + w / 2) + ' ' + (y + h / 2) + ')">' + fkBox(x, y, w, h, fill, 14) + '</g>'; }
-  var ART = {
-    /* a word card with an arrow going round: it is time to see these again */
-    practise: function () {
-      return '<rect width="240" height="240" fill="#E4F8EC"/>' + blankCard(78, 66, 84, 108, -6, '#FFFFFF') + label(119, 136, 'Aa', 44) +
-        fkLine('M50 150A78 78 0 0 1 150 48', 13) + fkLine('M50 150A78 78 0 0 1 150 48', 7, GREEN) + fkShape('M144 28L172 54L138 68Z', GREEN, 1, 1) +
-        fkLine('M190 90A78 78 0 0 1 90 192', 13) + fkLine('M190 90A78 78 0 0 1 90 192', 7, GREEN) + fkShape('M96 212L68 186L102 172Z', GREEN, 1, 1);
-    },
-    /* an open book with new things coming out of it */
-    fresh: function () {
-      return '<rect width="240" height="240" fill="#FFF3CC"/>' + openBook(120, 150, 1) + fkSpark(120, 58, 2.1) + fkSpark(70, 82, 1.2) + fkSpark(172, 78, 1.4);
-    },
-    /* books on a shelf, from A to Z */
-    all: function () {
-      return '<rect width="240" height="240" fill="#E5EEFF"/>' + fkBox(26, 188, 188, 18, WOOD, 6) + fkBook(44, 78, 38, 110, RED) + label(62, 142, 'A', 30, '#FFFFFF') + fkBook(82, 96, 30, 92, YELLOW) +
-        fkBook(112, 66, 34, 122, GREEN) + '<g transform="rotate(12 180 188)">' + fkBook(156, 82, 38, 104, BLUE) + label(174, 142, 'Z', 30, '#FFFFFF') + '</g>';
-    },
-    /* the same card once more */
-    again: function () {
-      return '<rect width="240" height="240" fill="#FFE8E2"/>' + blankCard(92, 54, 92, 122, 10, YELLOW) + blankCard(62, 62, 92, 122, -5, '#FFFFFF') + label(107, 141, 'Aa', 48);
-    }
-  };
-  function openBook(x, y, s) {
-    return fkAt(x, y, s, fkShape('M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z', BLUE, 4, 4) +
-      fkShape('M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z', '#FFFFFF', -4, 3) + fkShape('M0 -36Q34 -58 76 -44V36Q34 24 0 42Z', '#FFFFFF', 5, 3) +
-      fkLine('M-60 -24Q-38 -30 -18 -20M-60 -6Q-38 -12 -18 -2M-60 12Q-38 6 -18 16', 5, '#B9C3DC') + fkLine('M60 -24Q38 -30 18 -20M60 -6Q38 -12 18 -2M60 12Q38 6 18 16', 5, '#B9C3DC'));
-  }
-
   var root = typeof window !== 'undefined' ? window : globalThis;
   root.PICTURES = PICTURES;
-  root.TILE_ART = ART;
   /* the helpers, so a page or a console can try them */
-  root.DRAW = { pair: pair, steps: steps, openBook: openBook, person: fkPerson, who: who };
+  root.DRAW = { pair: pair, steps: steps, person: fkPerson, who: who };
 })();
