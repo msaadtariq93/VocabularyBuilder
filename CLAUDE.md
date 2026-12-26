@@ -8,7 +8,7 @@ After the tap, the card teaches the word like a good dictionary page, but **it n
 
 - Keep every line short and easy. If something does not fit, shorten the words; do not add "more" buttons, tabs or scrolling. On small screens the app first makes the text smaller, then leaves out the least important parts (`fitCard` in `index.html`).
 - The picture helps, but it is small: learning details matter more.
-- The app is for anyone, so a card is in English only until the user picks a language with the globe button at its top right. Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
+- The app is for anyone, so a card is in English only until the user picks a language from the three small, faint dots at its top right (same as Learning-Cards; keep them quiet, never a prominent button). Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
 - The languages are in `VOCAB_LANGUAGES` in `words.js`: Urdu, Hindi, Arabic, Spanish, French. A new language needs a line there and its word in `tr` for every entry.
 - No pronunciation symbols; `sayIt` is enough.
 - **Every action button is one word:** Again, Know, Install, Later, Skip, OK. Never two.
