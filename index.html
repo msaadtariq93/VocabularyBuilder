@@ -450,11 +450,12 @@
     /* the meaning in English, with the word in the chosen language beside it: the one thing to remember, so it stands out */
     .meanings { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 18px 10px 14px; border-radius: var(--r-md); background: #FFF3CC; }
     .app .meaning { flex: 1; min-width: 0; font-size: calc(var(--t) + 3px); font-weight: 800; line-height: 1.3; text-wrap: pretty; }
-    .app .native { flex: none; max-width: 45%; font-size: calc(var(--t) + 5px); font-weight: 800; line-height: 1.35; text-align: center; overflow-wrap: anywhere; color: #3767C9; }
+    .app .native { flex: none; max-width: 52%; font-size: calc(var(--t) + 5px); font-weight: 800; line-height: 1.35; text-align: center; overflow-wrap: anywhere; color: #3767C9; }
     .app .native[lang="ar"], .app .native[lang="hi"] { font-family: system-ui, "Segoe UI", "Noto Sans Arabic", "Noto Sans Devanagari", sans-serif; font-weight: 700; line-height: 1.5; }
     .app .native[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", serif; font-size: calc(var(--t) + 9px); font-weight: 600; line-height: 1.9; transform: translateY(.14em); }
     .part h3 { margin: 0 0 2px; font-family: var(--font-body); font-size: 14px; font-weight: 800; line-height: 1.3; color: #3767C9; }
     .part p { font-size: var(--t); line-height: 1.38; text-wrap: pretty; }
+    .app .root { margin-bottom: 5px; }
     .examples { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     .examples li { display: flex; align-items: center; gap: 10px; }
     .examples p { flex: 1; min-width: 0; }
@@ -464,10 +465,18 @@
     .forms { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
     .forms li { padding: 3px 11px; border-radius: var(--r-pill); background: #EEF3FC; font-size: calc(var(--t) - 1px); font-weight: 800; line-height: 1.4; }
     .forms small { margin-left: 5px; font-size: 13px; font-weight: 700; color: var(--c-ink-soft); }
+    /* a family word that has its own card: blue, with an arrow, and one tap opens it */
+    .forms .has-card { padding: 0; background: none; }
+    .form-link { position: relative; display: inline-flex; align-items: center; padding: 3px 7px 3px 11px; border: 0; border-radius: var(--r-pill); background: #CFE0FF; box-shadow: 0 2px 0 #9DBDF5; font: inherit; line-height: inherit; cursor: pointer; }
+    :where(.app) .form-link { color: var(--c-ink); }
+    .form-link .od-icon { --od-icon-size: 16px; margin-left: 2px; }
+    .form-link::after { content: ""; position: absolute; inset: -7px -3px; }      /* easier to hit than it looks */
+    .form-link:active { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
     .near { display: flex; flex-wrap: wrap; gap: 0 18px; }
     .app .near p { font-size: calc(var(--t) - 1px); }
     .near b { color: #3767C9; }
-    /* small screens, step by step: smaller text; then no similar words and one example; then no other forms; then no example */
+    /* small screens, step by step: smaller text; then no similar words and one example; then only the family words that open a card;
+       then no headings; then no example */
     .is-snug { --t: 14.5px; gap: 5px; }
     .is-snug .card-media { width: 38%; }
     .is-snug .word { font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 36px); }
@@ -476,8 +485,10 @@
     .app .is-snug .native[lang="ur"] { line-height: 1.75; }
     .is-snug .examples { gap: 3px; }
     .is-tight .near, .is-tight .examples li + li { display: none; }
-    .is-small .part-forms { display: none; }
-    .is-tiny .part-examples { display: none; }
+    .is-small .root, .is-small .forms li:not(.has-card), .is-small .part-forms:not(:has(.has-card)) { display: none; }
+    .is-tiny .part h3 { display: none; }
+    .is-least .part-examples { display: none; }
+    .is-least .meanings { padding-block: 3px; }
     .is-tiny { --t: 14px; }
     .app mark { padding: 0 5px; margin: 0 -1px; border-radius: 7px; background: #FFDD80; color: inherit; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
@@ -493,7 +504,7 @@
     .answer-btn.is-know { background: var(--c-ink); color: #FFFFFF; box-shadow: var(--sticker) var(--c-ink-shadow); }
     .answer-btn .od-icon { --od-icon-size: 24px; }
     .answer-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(14,22,64,.3); }
-    @media (max-width: 359px) { .answer-btn { font-size: 20px; } .answer-btn .od-icon { --od-icon-size: 20px; } }
+    @media (max-width: 359px) { .app .native:not([lang="ur"]) { font-size: calc(var(--t) + 2px); } .answer-btn { font-size: 20px; } .answer-btn .od-icon { --od-icon-size: 20px; } }
 
     /* ---------- done ---------- */
     .done-body { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding: var(--sp-8) var(--sp-6); text-align: center; }
@@ -887,10 +898,10 @@
 
     /* ================= The words ================= */
     var LANGS = [{ id: 'en', name: 'only', own: 'English' }].concat(window.VOCAB_LANGUAGES || []);
-    var byId = {};
+    var byId = {}, byWord = {};     /* byWord: by the word in small letters, so a card can link to the others in its family */
     var WORDS = (window.VOCAB_WORDS || []).filter(function (w) {
       if (!w || !w.id || !w.word || byId[w.id]) return false;
-      byId[w.id] = w;
+      byId[w.id] = byWord[w.word.toLowerCase()] = w;
       return true;
     }).sort(function (a, b) { return a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }); });
     var LAST_BATCH = WORDS.reduce(function (n, w) { return Math.max(n, w.batch || 0); }, 0);
@@ -960,8 +971,9 @@
     var SOUND = $('front-say').innerHTML;
     $('home-title').textContent = APP_NAME;
 
-    /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Again" this round */
-    var state = { deck: null, words: [], i: 0, revealed: false, still: [], parent: 'home' };
+    /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Again" this round;
+       trail: the cards underneath, while a word of the same family is open on top; depth: the deck's own place in the Back history */
+    var state = { deck: null, words: [], i: 0, revealed: false, still: [], parent: 'home', trail: [], depth: 0 };
 
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function words(n) { return n + (n === 1 ? ' word' : ' words'); }
@@ -1115,23 +1127,55 @@
       state.i = Math.max(0, at || 0);
       state.still = [];
       state.parent = parent;
+      state.trail = [];
       track('deck_start', { deck: deck.id, total: list.length });
       setTheme(deck);
-      $('deck-title').textContent = deck.name;
-      var fromList = parent === 'list';
-      $('deck-back').setAttribute('aria-label', fromList ? 'Back to all words' : 'Home');
-      $('deck-back-home').hidden = fromList;
-      $('deck-back-list').hidden = !fromList;
+      renderDeckHead();
       dotsEl.innerHTML = list.length > 20 ? '<li class="is-bar"></li>' : list.map(function () { return '<li></li>'; }).join('');
       dotsEl.style.gap = list.length > 12 ? '3px' : '';
       renderCard(0);
       if (current === 'done') replaceEntry('deck'); else pushEntry('deck');
+      state.depth = depth;
       showScreen('deck', $('deck-title'));
       coachStart();
       if (!byLink) goFullscreen();   /* browsers allow it only from a tap */
       keepAwake();
     }
     function currentWord() { return state.words[state.i]; }
+    /* the title and the button at the top left: Home, or an arrow back to the list or to the card underneath */
+    function renderDeckHead() {
+      var linked = state.trail.length > 0, arrow = linked || state.parent === 'list';
+      $('deck-title').textContent = linked ? 'Word family' : state.deck.name;
+      $('deck-back').setAttribute('aria-label', linked ? 'Back to ' + under().word : arrow ? 'Back to all words' : 'Home');
+      $('deck-back-home').hidden = arrow;
+      $('deck-back-list').hidden = !arrow;
+      dotsEl.style.visibility = linked ? 'hidden' : '';
+    }
+
+    /* ================= Word family =================
+       A family word with its own card is a button. It opens that card, already turned over, on top of this one.
+       Back, an answer or a slide returns to the card underneath, still open. Each step has its own Back entry. */
+    function under() { var t = state.trail[state.trail.length - 1]; return t.words[t.i]; }
+    function openLinked(w) {
+      if (!w || !state.revealed) return;
+      for (var k = 0; k < state.trail.length; k++) {
+        if (state.trail[k].words[state.trail[k].i] === w) { var n = state.trail.length - k; closeLinked(n); stepBack(n); return; }   /* it is underneath already */
+      }
+      coachStop();
+      state.trail.push({ words: state.words, i: state.i });
+      state.words = [w];
+      state.i = 0;
+      renderDeckHead();
+      renderCard(1);
+      reveal();
+      pushEntry('deck');
+    }
+    function closeLinked(n) {
+      while (n-- > 0 && state.trail.length) { var t = state.trail.pop(); state.words = t.words; state.i = t.i; }
+      renderDeckHead();
+      renderCard(-1);
+      reveal(true);
+    }
 
     function renderCard(direction) {
       var w = currentWord(), total = state.words.length;
@@ -1147,8 +1191,9 @@
       $('front-word').style.setProperty('--n', longest(w.word));
       $('front-say-it').textContent = w.sayIt || '';
       $('front-say').hidden = !canSpeak;
-      $('deck-count').textContent = 'Card ' + (state.i + 1) + ' of ' + total;
-      if (total > 20) dotsEl.firstChild.style.setProperty('--done', (state.i + 1) / total * 100 + '%');
+      $('deck-count').textContent = state.trail.length ? w.word + ', from the family of ' + under().word : 'Card ' + (state.i + 1) + ' of ' + total;
+      if (state.trail.length) { /* the progress bar is hidden, and stays as it was for the deck underneath */ }
+      else if (total > 20) dotsEl.firstChild.style.setProperty('--done', (state.i + 1) / total * 100 + '%');
       else [].forEach.call(dotsEl.children, function (li, k) { li.className = k === state.i ? 'is-current' : k < state.i ? 'is-seen' : ''; });
       cardEl.classList.remove('is-entering', 'from-left');
       if (direction) {
@@ -1175,8 +1220,14 @@
         return '<li><p>' + esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>') + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</li>';
       }).join('') + '</ul>';
     }
-    function formsHtml(w) {
-      return list(w.forms) && '<ul class="forms" lang="en-GB">' + w.forms.map(function (f) { return '<li>' + esc(f[0]) + '<small>' + esc(f[1]) + '</small></li>'; }).join('') + '</ul>';
+    /* the word family: where the word comes from, then its other forms. A form that has its own card is a button that opens it */
+    var OPEN = '<svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
+    function familyHtml(w) {
+      return (w.root ? '<p class="root" lang="en-GB">' + esc(w.root) + '</p>' : '') +
+        (list(w.forms) ? '<ul class="forms" lang="en-GB">' + w.forms.map(function (f) {
+          var to = byWord[f[0].toLowerCase()], text = esc(f[0]) + '<small>' + esc(f[1]) + '</small>';
+          return to && to !== w ? '<li class="has-card"><button type="button" class="form-link" data-open="' + esc(to.id) + '">' + text + OPEN + '</button></li>' : '<li>' + text + '</li>';
+        }).join('') + '</ul>' : '');
     }
     function nearHtml(w) {
       var row = function (title, a) { return list(a) ? '<p><b>' + title + '</b> ' + esc(a.join(', ')) + '</p>' : ''; };
@@ -1184,7 +1235,7 @@
       return html && '<div class="part near" lang="en-GB">' + html + '</div>';
     }
     /* Nothing scrolls on the open card. When a screen is too small for all of it, these steps (see the styles) make it fit. */
-    var FIT = ['is-snug', 'is-tight', 'is-small', 'is-tiny'];
+    var FIT = ['is-snug', 'is-tight', 'is-small', 'is-tiny', 'is-least'];
     function overflows() {
       return [openEl].concat([].slice.call(openEl.querySelectorAll('.card-col'))).some(function (el) { return el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 0; });
     }
@@ -1209,17 +1260,18 @@
         '</div><div class="card-col">' +
           part('use', 'When to use it', w.context && '<p lang="en-GB">' + esc(w.context) + '</p>') +
           part('examples', 'Examples', examplesHtml(w)) +
-          part('forms', 'Other forms', formsHtml(w)) +
+          part('forms', 'Word family', familyHtml(w)) +
           nearHtml(w) +
         '</div>';
       openEl.setAttribute('aria-label', w.word + ': what it means');
       fitCard();
     }
 
-    function reveal() {
+    /* again: back on a card that was open already, so it is not counted or read out a second time */
+    function reveal(again) {
       if (state.revealed) return;
       state.revealed = true;
-      track('card_reveal', { word: currentWord().id, deck: state.deck.id });
+      if (!again) track('card_reveal', { word: currentWord().id, deck: state.deck.id });
       cardEl.classList.remove('is-shut', 'is-entering', 'from-left');
       front.hidden = true;
       openEl.hidden = false;
@@ -1229,12 +1281,13 @@
       void openEl.offsetWidth;
       openEl.classList.add('is-flipping');
       openEl.focus({ preventScroll: true });        /* so the keyboard and screen readers carry on inside the card */
-      speak(currentWord().word, 0.85);              /* the word is read out as soon as the card opens */
+      if (!again) speak(currentWord().word, 0.85);  /* the word is read out as soon as the card opens */
       coachRevealed();
     }
     openEl.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-say]');
+      var b = e.target.closest('[data-say]'), to = e.target.closest('[data-open]');
       if (b) speak(b.getAttribute('data-say'), 0.85);
+      if (to) openLinked(byId[to.getAttribute('data-open')]);
     });
 
     function answer(knows) {
@@ -1315,6 +1368,7 @@
     function stopSpeech() { clearTimeout(speakTimer); if (canSpeak) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
 
     function go(step) {
+      if (state.trail.length) { closeLinked(1); stepBack(1); return; }
       var n = state.i + step;
       if (n < 0) return;
       if (n >= state.words.length) { finish(); return; }
@@ -1351,10 +1405,10 @@
       else openList();
     });
     $('done-home').addEventListener('click', goHome);
-    $('deck-back').addEventListener('click', function () { if (state.parent === 'list') goBack(); else goHome(); });
+    $('deck-back').addEventListener('click', function () { if (state.trail.length) go(-1); else if (state.parent === 'list') goBack(); else goHome(); });
 
     /* ================= Back button (Android, browser) =================
-       Home is the first entry; the list and a deck each add one. The screen always changes at once; history catches up afterwards. */
+       Home is the first entry; the list, a deck and each family card opened from it add one. The screen always changes at once; history catches up afterwards. */
     var depth = 0, expectingPop = false, popTimer = 0;
     function pushEntry(s) { depth++; try { history.pushState({ vb: s, depth: depth }, ''); } catch (e) {} }
     function replaceEntry(s) { try { history.replaceState({ vb: s, depth: depth }, ''); } catch (e) {} }
@@ -1372,15 +1426,22 @@
     function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open'); }
     window.addEventListener('popstate', function (e) {
       var s = (e.state && e.state.vb) || 'home';
+      var wanted = depth;
       depth = (e.state && e.state.depth) || 0;
       if (expectingPop) {
         /* our own catch-up step; if something was already opened meanwhile, keep a Back step for it */
         expectingPop = false;
-        if (current !== s) pushEntry(current);
+        if (depth < wanted) while (depth < wanted) pushEntry(current);
+        else if (current !== s) replaceEntry(current);
         return;
       }
       if (langSheet.hasAttribute('open')) { closeLang(); pushEntry(current); return; }   /* Back only closes the sheet */
       if (installSheet.hasAttribute('open')) closeInstall('back');
+      if (s === 'deck' && current === 'deck') {      /* between a card and a word of its family */
+        var extra = state.trail.length - Math.max(0, depth - state.depth);
+        if (extra > 0) closeLinked(extra); else if (extra < 0) stepBack(-extra);      /* Forward does not open one again */
+        return;
+      }
       if (s === 'list') showList(state.deck && current === 'deck' && currentWord() ? currentWord().id : null);
       else if (current !== 'home' || s !== 'home') { if (s !== 'home') { depth = 0; try { history.replaceState(null, ''); } catch (x) {} } showHome(); }
     });
@@ -1427,7 +1488,7 @@
         cardEl.classList.add('is-dragging');
       }
       if (Math.abs(dx) > 30) swipe.moved = true;
-      var shift = dx > 0 && state.i === 0 ? dx * .2 : dx;   /* the first card has nothing before it */
+      var shift = dx > 0 && state.i === 0 && !state.trail.length ? dx * .2 : dx;   /* the first card has nothing before it */
       cardEl.style.transform = 'translateX(' + shift + 'px) rotate(' + (shift / 40) + 'deg)';
     });
     window.addEventListener('pointerup', function (e) {

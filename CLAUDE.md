@@ -4,10 +4,11 @@ A vocabulary app for one adult learner. `README.md` lists the files.
 
 ## The most important rule: a small learning page, in one view
 
-After the tap, the card teaches the word like a good dictionary page, but **it never scrolls, on any screen**. In this order: a small picture beside the word, how to say it, and the kind of word (noun, verb...); the meaning in English; when to use it; two examples; other forms; similar and opposite words.
+After the tap, the card teaches the word like a good dictionary page, but **it never scrolls, on any screen**. In this order: a small picture beside the word, how to say it, and the kind of word (noun, verb...); the meaning in English; when to use it; two examples; the word family; similar and opposite words.
 
-- Keep every line short and easy. If something does not fit, shorten the words; do not add "more" buttons, tabs or scrolling. On small screens the app first makes the text smaller, then leaves out the least important parts (`fitCard` in `index.html`).
+- Keep every line short and easy. If something does not fit, shorten the words; do not add "more" buttons, tabs or scrolling. On small screens the app first makes the text smaller, then leaves out the least important parts, with the family words that open a card kept to the end (`fitCard` in `index.html`).
 - The picture helps, but it is small: learning details matter more.
+- **Word family:** one line on where the word comes from (`root`), then its forms. A form that has its own card becomes a blue button by itself (the app compares the text); a tap opens that card on top, and Back, an answer or a slide returns.
 - The app is for anyone, so a card is in English only until the user picks a language with the globe button at its top right. Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
 - The languages are in `VOCAB_LANGUAGES` in `words.js`: Urdu, Hindi, Arabic, Spanish, French. A new language needs a line there and its word in `tr` for every entry.
 - No pronunciation symbols; `sayIt` is enough.
@@ -30,9 +31,10 @@ A message that is only words or phrases means "add these". Do not ask for confir
 
 1. Fix obvious spelling mistakes and say so. If a word is already in the app, say so and do not add it twice.
 2. If the sentence where the word was found is included, use that meaning. Otherwise use the most common one.
-3. Check the facts, write the card, and draw the picture. The whole message gets one new batch number.
-4. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap, and with each language chosen.
-5. Reply with a short list: each word, its meaning in one line, and anything you are unsure of. Commit.
+3. If the word is built from another English word people still use (*debunk* from *bunk*, *hurls* from *hurl*), add a card for that main word too, and put each in the other's `forms`, so they open each other. If the root is only Latin, French or old English, the `root` line is enough.
+4. Check the facts, write the card, and draw the picture. The whole message gets one new batch number.
+5. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap, and with each language chosen.
+6. Reply with a short list: each word, its meaning in one line, and anything you are unsure of. Commit.
 
 With many words, work in groups of about 10. Do not lower the quality of the drawings to go faster.
 
@@ -40,22 +42,23 @@ With many words, work in groups of about 10. Do not lower the quality of the dra
 
 British English, in plain words that are easier than the word itself. **Accuracy matters most, because the owner will learn whatever the card says.**
 
-- Check the meaning, pronunciation, forms and use in a trusted dictionary (Cambridge, Oxford Learner's, Merriam-Webster), not from memory. Those sites may refuse to open directly; do not work around that. Search results limited to those sites usually show enough. Longman, Wiktionary and vocabulary.com are useful second sources, Rekhta for Urdu, and Reverso, Cambridge, WordReference, SpanishDict and Shabdkosh for the other languages. Match the form: *shied* is past, so its translations are past too.
+- Check the meaning, origin, pronunciation, forms and use in a trusted dictionary (Cambridge, Oxford Learner's, Merriam-Webster), not from memory. Those sites may refuse to open directly; do not work around that. Search results limited to those sites usually show enough. Etymonline is good for origins. Longman, Wiktionary and vocabulary.com are useful second sources, Rekhta for Urdu, and Reverso, Cambridge, WordReference, SpanishDict and Shabdkosh for the other languages. Match the form: *shied* is past, so its translations are past too.
 - Write the meanings and examples yourself. Do not copy them.
-- Never invent a form. Leave it out.
+- Never invent a form or an origin. Leave a form out; when dictionaries are not sure of an origin, the card says so (“perhaps”, “origin not certain”).
 - If something could not be checked, tell the owner which word and what.
 
 ```js
 {
   id: 'procrastinate', word: 'procrastinate', type: 'verb',   // noun, verb, adjective, adverb, phrase, idiom, phrasal verb
-  typeNote: 'past of “shy”',           // only when the word is not the basic form
+  typeNote: 'past of “shy”',           // only when the word is not the basic form, is slang or informal, or has a second spelling
   sayIt: 'pruh-KRAS-ti-nayt',
   added: '2026-01-31', batch: 1,
   meaning: 'One short sentence, at most 60 letters.',
   tr: { ur: 'ٹال مٹول کرنا', hi: '...', ar: '...', es: '...', fr: '...' },   // only the word, at most 20 letters each
   context: 'When to use it: who or what it is about, where you meet it, what it does not mean. At most 105 letters.',
   examples: ['Matches the picture, with the word in *stars*. At most 65 letters.', 'A second one, at most 58 letters.'],
-  forms: [['procrastinates', 'he, she'], ...],   // [form, label], at most three. Labels: plural, today, he, she, now, past, more, most, noun, verb, adjective
+  root: 'From Latin: pro- (forward) + cras (tomorrow).',   // where it comes from, at most 70 letters
+  forms: [['procrastinates', 'he, she'], ...],   // [form, label], at most three, those with a card first. Labels: plural, one, today, he, she, now, past, more, most, noun, verb, adjective, adverb, opposite, phrase, slang, place
   similar: ['delay'], opposite: ['act'],         // one or two each, or leave it out
   find: ['procrastinator'],                      // more words the search should match
   alt: 'What the picture shows, without the word itself.'
@@ -83,7 +86,7 @@ Every word gets its own drawing in `pictures.js`: one function in `PICTURES`, na
 - Never write the answer in the picture.
 - Look at every drawing at phone size before showing it. Fix anything unclear, cut off or overlapping.
 
-Helpers: `fkPerson(x, groundY, look)` draws a person and `who('sara', { mouth: 'laugh' })` gives the look of one of the cast (`PEOPLE`: sara, ali, maya, sam, ruth, omar). `fkRoom`, `fkTable`, `fkSofa`, `fkDoor`, `fkTree`, `fkCar`, `fkBook`, `fkSpeech` and others draw things; `fkArrow`, `sizeArrow` and `label` explain. Read the comments above each helper and the drawings already there first.
+Helpers: `fkPerson(x, groundY, look)` draws a person and `who('sara', { mouth: 'laugh' })` gives the look of one of the cast (`PEOPLE`: sara, ali, maya, sam, ruth, omar). `fkRoom`, `fkTable`, `fkSofa`, `fkDoor`, `fkTree`, `fkCar`, `fkBook`, `fkSpeech` and others draw things; `fkArrow`, `sizeArrow` and `label` explain. Shorter ones for most scenes: `man`, `sit` and `arm` (a person with arms and legs given from their own feet), `plain` and `night` (backgrounds), `bubble`, `mark`, and things such as `page`, `coin`, `house`, `dog`, `cake`, `cloud`, `rain`, `flame`. Read the comments above each helper and the drawings already there first.
 
 ## When the app itself changes
 

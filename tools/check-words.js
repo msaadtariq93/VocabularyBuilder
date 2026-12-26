@@ -6,7 +6,7 @@ require('../words.js');
 require('../pictures.js');
 const words = globalThis.VOCAB_WORDS, languages = globalThis.VOCAB_LANGUAGES, pictures = globalThis.PICTURES;
 const problems = [], TYPES = ['noun', 'verb', 'adjective', 'adverb', 'phrase', 'idiom', 'phrasal verb'],
-  KNOWN = ['id', 'word', 'type', 'typeNote', 'sayIt', 'added', 'batch', 'meaning', 'tr', 'context', 'examples', 'forms', 'similar', 'opposite', 'find', 'alt'];
+  KNOWN = ['id', 'word', 'type', 'typeNote', 'sayIt', 'added', 'batch', 'meaning', 'tr', 'context', 'examples', 'root', 'forms', 'similar', 'opposite', 'find', 'alt'];
 const text = v => typeof v === 'string' && v.trim() !== '';
 const ARABIC = /^[\u0600-\u06ff\s]+$/, SCRIPTS = { ur: ARABIC, ar: ARABIC, hi: /^[\u0900-\u097f\s]+$/, es: /^[a-záéíóúüñ\s]+$/i, fr: /^[a-zàâäçéèêëîïôöùûüœ’'\s-]+$/i };
 const ids = new Map(), names = new Map(), svgIds = new Set();
@@ -22,7 +22,7 @@ words.forEach((w, n) => {
   if (!Number.isInteger(w.batch) || w.batch < 1) bad('no batch number');
   if (ids.has(w.id)) bad('the id is used twice'); ids.set(w.id, name);
   const low = String(w.word).toLowerCase(); if (names.has(low)) bad('the word is in the app twice'); names.set(low, name);
-  long(w.meaning, 60, 'the meaning'); long(w.context, 105, 'the context');
+  long(w.meaning, 60, 'the meaning'); long(w.context, 105, 'the context'); long(w.root, 70, 'the root');
   languages.forEach(l => {
     const v = (w.tr || {})[l.id];
     if (!text(v)) return bad('no word in ' + l.name);
