@@ -3,7 +3,7 @@
   My Word Cards: difficult English words as picture cards, one word per card. An installable, offline-first web app.
   The words are in words.js, their drawings in pictures.js; this file is the app itself. README.md explains the rest.
   Every path is relative, so the app works from any folder (it lives at msaadtariq.com/vocabularybuilder/).
-  To rename the app: the <title>, the two app-title tags below, and manifest.webmanifest. The rest follows the <title>.
+  To rename the app: the <title>, the app-title and og: tags below, manifest.webmanifest, and share.png (tools/share-picture.html). The rest follows the <title>.
 -->
 <html lang="en-GB">
 <head>
@@ -15,6 +15,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>My Word Cards</title>
   <meta name="description" content="Difficult English words as picture cards: the meaning in English and in your own language, when to use each word, examples and forms. Works offline." />
+  <!-- The preview shown when the link is shared. Previews need full addresses, so these are the only ones that are not relative.
+       share.png is made by tools/share-picture.html. -->
+  <link rel="canonical" href="https://www.msaadtariq.com/vocabularybuilder/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.msaadtariq.com/vocabularybuilder/" />
+  <meta property="og:site_name" content="My Word Cards" />
+  <meta property="og:title" content="My Word Cards" />
+  <meta property="og:description" content="Difficult English words as picture cards. Guess what the word means, then tap to find out. Free, and works offline." />
+  <meta property="og:image" content="https://www.msaadtariq.com/vocabularybuilder/share.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A word card for “oblivious”: a man looking at his phone is about to step into a hole. Beside it, the name My Word Cards." />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#FFC93C" />   <!-- splash yellow; the script sets the page colour once the splash fades -->
   <meta name="color-scheme" content="light" />
   <meta name="format-detection" content="telephone=no" />
@@ -328,6 +342,10 @@
     :where(.app) .small-pill { color: var(--c-ink); }
     .small-pill.is-solid { background: var(--c-ink); color: #FFFFFF; box-shadow: none; }
 
+    /* quiet on purpose, like the three dots on a card */
+    .privacy-link { min-height: 44px; margin-top: var(--sp-2); padding: 0 var(--sp-4); border: 0; background: none; font: 700 var(--fs-sm)/1 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    :where(.app) .privacy-link { color: var(--c-ink-soft); }
+
     /* ---------- the list of words, with a search box: opened from Search on Home ---------- */
     .list-head { padding: var(--sp-3) var(--sp-4) var(--sp-3); }
     .search { position: relative; margin-top: var(--sp-3); }
@@ -520,6 +538,9 @@
     .sheet img { display: block; margin: 0 auto var(--sp-3); border-radius: 18px; box-shadow: 0 4px 0 rgba(14,22,64,.12); }
     .install-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; line-height: 1.2; }
     .install-text { margin: var(--sp-2) 0 var(--sp-5); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; opacity: .75; }
+    .privacy-text { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); font-weight: 700; line-height: 1.45; text-align: left; }
+    .privacy-text a { color: inherit; }
+    .privacy-text + .install-actions { margin-top: var(--sp-5); }
     .install-actions { display: flex; gap: var(--sp-3); }
     .install-actions button {
       flex: 1 1 0; min-height: 52px; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill);
@@ -576,7 +597,11 @@
       .app { max-width: 900px; }
       .home-body { padding-block: var(--sp-3); }
       .cat-thumb svg { aspect-ratio: auto; height: min(170px, 42vh); }
-      .home-foot { padding-top: var(--sp-4); }
+      .home-foot { display: flex; align-items: center; justify-content: center; padding-top: var(--sp-4); }
+      .privacy-link { margin-top: 0; }
+      #privacy-sheet { width: min(680px, calc(100vw - 32px)); padding-block: var(--sp-4); }
+      #privacy-sheet .privacy-text { margin-top: var(--sp-2); }
+      #privacy-sheet .install-actions { margin-top: var(--sp-3); }
       .list-head { display: flex; align-items: center; gap: var(--sp-4); padding-block: var(--sp-2); }
       .list-head > .od-row { flex: none; }
       .list-head .deck-title { flex: none; }
@@ -743,6 +768,7 @@
                     Install
                   </button>
                 </div>
+                <button type="button" class="privacy-link" id="home-privacy" aria-haspopup="dialog">Privacy</button>
               </footer>
             </div>
             <div></div>
@@ -817,6 +843,14 @@
             <button type="button" class="install-later" id="install-later">Later</button>
             <button type="button" class="install-go" id="install-go">Install</button>
           </div>
+        </dialog>
+        <!-- Privacy note: opened from the link on Home. Keep it true when what track() sends changes. -->
+        <dialog class="sheet" id="privacy-sheet" aria-labelledby="privacy-title">
+          <h2 class="install-title" id="privacy-title">Privacy</h2>
+          <p class="privacy-text">There is no account, and no name or email is asked for. Your answers, last card and language are saved on this device.</p>
+          <p class="privacy-text">To see how the app is used, Google Analytics counts visits and taps: for example, which words are opened, whether you tap Know or Learning, and the language you pick. It uses cookies, and Google also gets your kind of device and rough location. It is not used for ads.</p>
+          <p class="privacy-text">Questions: <a href="https://www.msaadtariq.com/#contact" target="_blank" rel="noopener">msaadtariq.com</a></p>
+          <div class="install-actions"><button type="button" class="install-go" id="privacy-ok">OK</button></div>
         </dialog>
         <!-- Coach marks: a first-time guided tour drawn over the real screen (see "Coach marks" in the script) -->
         <div class="coach" id="coach">
@@ -893,7 +927,7 @@
     var screens = { home: $('screen-home'), list: $('screen-list'), deck: $('screen-deck') };
     var cardEl = $('card'), front = $('card-front'), openEl = $('card-open'), answers = $('answers');
     var dotsEl = $('deck-dots');
-    var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
+    var installSheet = $('install-sheet'), langSheet = $('lang-sheet'), privacySheet = $('privacy-sheet');
     var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     var SOUND = $('front-icon').innerHTML;
     $('home-title').textContent = APP_NAME;
@@ -1316,7 +1350,7 @@
     function goHome() { showHome(); stepBack(depth); }
     function goBack() { if (state.parent === 'list') { showList(currentWord().id); stepBack(1); } else goHome(); }     /* from the cards */
     if (history.state && history.state.vb) { try { history.replaceState(null, ''); } catch (e) {} }  /* fresh start after a reload */
-    function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open'); }
+    function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open') || privacySheet.hasAttribute('open'); }
     window.addEventListener('popstate', function (e) {
       var s = (e.state && e.state.vb) || 'home';
       var wanted = depth;
@@ -1330,6 +1364,7 @@
       }
       if (langSheet.hasAttribute('open')) { closeLang(); pushEntry(current); return; }   /* Back only closes the menu */
       if (installSheet.hasAttribute('open')) closeInstall('back');
+      closePrivacy();
       if (s === 'deck' && current === 'deck') {      /* between a card and a word of its family */
         var extra = state.trail.length - Math.max(0, depth - state.depth);
         if (extra > 0) closeLinked(extra); else if (extra < 0) stepBack(-extra);      /* Forward does not open one again */
@@ -1637,6 +1672,14 @@
     if (!isStandalone() && navigator.getInstalledRelatedApps) {
       navigator.getInstalledRelatedApps().then(function (apps) { if (apps && apps.length) markInstalled(); }).catch(function () {});
     }
+    /* ================= Privacy note ================= */
+    function closePrivacy() { if (privacySheet.hasAttribute('open')) { privacySheet.close ? privacySheet.close() : privacySheet.removeAttribute('open'); } }
+    $('home-privacy').addEventListener('click', function () {
+      if (!dialogOpen()) privacySheet.showModal ? privacySheet.showModal() : privacySheet.setAttribute('open', '');
+    });
+    $('privacy-ok').addEventListener('click', closePrivacy);
+    privacySheet.addEventListener('click', function (e) { if (e.target === privacySheet) closePrivacy(); });
+
     /* ================= Full screen in the browser (Android Chrome, iPad) =================
        The installed app already opens full screen. In a phone or tablet browser, the tap that opens a card also
        hides the browser bars (browsers only allow full screen from a tap). The phone's Back button or a swipe
