@@ -14,7 +14,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>My Word Cards</title>
-  <meta name="description" content="Difficult English words as picture cards: the meaning in English and Urdu, when to use each word, examples and forms. Works offline." />
+  <meta name="description" content="Difficult English words as picture cards: the meaning in English and in your own language, when to use each word, examples and forms. Works offline." />
   <meta name="theme-color" content="#FFC93C" />   <!-- splash yellow; Home sets the page colour once the splash fades -->
   <meta name="color-scheme" content="light" />
   <meta name="format-detection" content="telephone=no" />
@@ -46,7 +46,7 @@
       font-display: swap;
       src: url("fonts/nunito.woff2") format("woff2");
     }
-    /* the Urdu meaning; Arabic-script letters only */
+    /* for the meaning in Urdu; the other languages use Nunito or the device's own font */
     @font-face {
       font-family: "Noto Nastaliq Urdu";
       font-style: normal;
@@ -447,10 +447,12 @@
     .say-word { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; font: inherit; font-weight: 800; line-height: 1.2; cursor: pointer; }
     :where(.app) .say-word { color: var(--c-ink-soft); }
     .kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 15px; font-weight: 700; color: var(--c-ink-soft); }
-    /* the meaning, in English and in Urdu: the one thing to remember, so it stands out */
+    /* the meaning in English, with the word in the chosen language beside it: the one thing to remember, so it stands out */
     .meanings { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 18px 10px 14px; border-radius: var(--r-md); background: #FFF3CC; }
     .app .meaning { flex: 1; min-width: 0; font-size: calc(var(--t) + 3px); font-weight: 800; line-height: 1.3; text-wrap: pretty; }
-    .app .urdu { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", serif; flex: none; max-width: 45%; font-size: calc(var(--t) + 9px); font-weight: 600; line-height: 1.9; text-align: center; transform: translateY(.14em); }
+    .app .native { flex: none; max-width: 45%; font-size: calc(var(--t) + 5px); font-weight: 800; line-height: 1.35; text-align: center; overflow-wrap: anywhere; color: #3767C9; }
+    .app .native[lang="ar"], .app .native[lang="hi"] { font-family: system-ui, "Segoe UI", "Noto Sans Arabic", "Noto Sans Devanagari", sans-serif; font-weight: 700; line-height: 1.5; }
+    .app .native[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", serif; font-size: calc(var(--t) + 9px); font-weight: 600; line-height: 1.9; transform: translateY(.14em); }
     .part h3 { margin: 0 0 2px; font-family: var(--font-body); font-size: 14px; font-weight: 800; line-height: 1.3; color: #3767C9; }
     .part p { font-size: var(--t); line-height: 1.38; text-wrap: pretty; }
     .examples { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -471,7 +473,7 @@
     .is-snug .word { font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 36px); }
     .is-snug .head { gap: 4px; }
     .is-snug .meanings { padding: 6px 16px 6px 12px; }
-    .app .is-snug .urdu { line-height: 1.75; }
+    .app .is-snug .native[lang="ur"] { line-height: 1.75; }
     .is-snug .examples { gap: 3px; }
     .is-tight .near, .is-tight .examples li + li { display: none; }
     .is-small .part-forms { display: none; }
@@ -565,10 +567,22 @@
     .install-later { background: #EEF3FC; color: var(--c-ink); }
     .install-go { background: var(--c-ink); color: #FFFFFF; }
     @media (min-width: 641px) and (min-height: 700px) { .card-open { --t: 19px; gap: 12px; padding: 20px 24px 24px; } .card-open.is-snug { --t: 16px; gap: 8px; } .card-open.is-tight { --t: 15px; } .word { font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 56px); } }
+    /* ---------- the language button, at the top right of a card, and its sheet ---------- */
+    .lang-btn { align-content: center; gap: 0; }
+    .lang-btn .od-icon { --od-icon-size: 24px; justify-self: center; }
+    .lang-code { font-family: var(--font-body); font-size: 12px; font-weight: 800; line-height: 1.1; }
+    .deck-head .round.lang-btn { width: 56px; height: 56px; }
+    .lang-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: var(--sp-4); }
+    .lang-option { display: grid; align-content: center; justify-items: center; min-height: 66px; padding: 6px 8px; border: 3px solid #D5DFF3; border-radius: var(--r-md); background: var(--c-surface); color: var(--c-ink); font-family: var(--font-body); line-height: 1.3; cursor: pointer; }
+    .lang-option strong { font-size: 19px; font-weight: 800; }
+    .lang-option span { font-size: 14px; font-weight: 700; color: var(--c-ink-soft); }
+    .lang-option strong[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", serif; font-weight: 600; line-height: 1.75; }
+    .lang-option[aria-pressed="true"] { border-color: var(--c-ink); background: #FFF3CC; }
+
     /* ---------- small phones, or a phone browser showing its bars: smaller bars, more room for the card ---------- */
     @media (orientation: portrait) and (max-height: 660px) {
       .deck-head { padding-block: var(--sp-2) 0; }
-      .deck-head .round { width: 44px; height: 44px; }
+      .deck-head .round, .deck-head .round.lang-btn { width: 48px; height: 48px; }
       .deck-title { font-size: var(--fs-lg); }
       .progress { padding-top: var(--sp-2); }
       .deck-body { padding: var(--sp-3) var(--sp-3) var(--sp-4); }
@@ -594,6 +608,8 @@
       .search input { height: 48px; } .search-clear { top: 2px; }
       .deck-head { padding-block: var(--sp-2) 0; }
       .deck-head .round { width: 44px; height: 44px; }
+      .deck-head .round.lang-btn { width: 48px; height: 48px; }
+      .lang-list { grid-template-columns: 1fr 1fr 1fr; }
       .deck-title { font-size: var(--fs-lg); }
       .progress { padding-top: var(--sp-1); }
       .deck-body { padding-block: var(--sp-2) 14px; }
@@ -784,7 +800,7 @@
                   <span class="ico" id="deck-back-home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span><span class="ico" id="deck-back-list" hidden><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
                 </button>
                 <h1 class="deck-title od-fill" id="deck-title" tabindex="-1"></h1>
-                <span class="od-spacer" style="width: var(--round-md)"></span>
+                <button type="button" class="round od-fixed lang-btn" id="deck-lang"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18c-5 -5 -5 -13 0 -18z"/></svg><span class="lang-code" id="lang-code" aria-hidden="true"></span></button>
                 <p class="visually-hidden" id="deck-count" aria-live="polite"></p>   <!-- the progress bar shows this on screen -->
               </div>
               <ol class="progress" id="deck-dots" aria-hidden="true"></ol>
@@ -834,6 +850,11 @@
           </section>
         </div>
 
+        <!-- The language sheet: opened from the button at the top right of a card, never by itself -->
+        <dialog class="sheet" id="lang-sheet" aria-labelledby="lang-title">
+          <h2 class="install-title" id="lang-title" tabindex="-1" autofocus>Show meaning in</h2>
+          <div class="lang-list" id="lang-list"></div>
+        </dialog>
         <!-- Install popup: opened from Home or the Done screen, only while the app is not installed -->
         <dialog class="sheet" id="install-sheet" aria-labelledby="install-title" aria-describedby="install-text">
           <img src="icons/icon-192.png" width="72" height="72" alt="" />
@@ -865,6 +886,7 @@
     'use strict';
 
     /* ================= The words ================= */
+    var LANGS = [{ id: 'en', name: 'only', own: 'English' }].concat(window.VOCAB_LANGUAGES || []);
     var byId = {};
     var WORDS = (window.VOCAB_WORDS || []).filter(function (w) {
       if (!w || !w.id || !w.word || byId[w.id]) return false;
@@ -883,6 +905,7 @@
 
     /* ================= Storage (falls back to memory) =================
        vb.progress  { word id: { step, due, last } }: see "When a word comes back"
+       vb.lang      the language shown beside the English meaning; none until one is chosen
        vb.howto, vb.installAsks, vb.installHave: the coach marks and the install popup */
     var memory = {};
     var store = {
@@ -932,7 +955,7 @@
     var screens = { home: $('screen-home'), list: $('screen-list'), deck: $('screen-deck'), done: $('screen-done') };
     var cardEl = $('card'), front = $('card-front'), openEl = $('card-open'), answers = $('answers');
     var dotsEl = $('deck-dots');
-    var installSheet = $('install-sheet');
+    var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
     var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     var SOUND = $('front-say').innerHTML;
     $('home-title').textContent = APP_NAME;
@@ -960,6 +983,40 @@
         themeMeta.setAttribute('content', GROUND);
       }
     }
+    /* ================= The user's own language =================
+       A card is in English. The button at its top right adds the word in one other language, and the choice is remembered. */
+    var langId = store.get('vb.lang', 'en');
+    function lang() { return LANGS.filter(function (l) { return l.id === langId; })[0] || LANGS[0]; }
+    function nativeHtml(w) {
+      var l = lang(), word = w.tr && w.tr[l.id];
+      return word ? '<p class="native" lang="' + l.id + '" dir="' + (l.dir || 'ltr') + '">' + esc(word) + '</p>' : '';
+    }
+    function renderLang() {
+      var l = lang();
+      $('lang-code').textContent = l.id.toUpperCase();
+      $('deck-lang').setAttribute('aria-label', 'Meaning in: ' + (l.id === 'en' ? 'English only' : l.name) + '. Change language');
+      $('lang-list').innerHTML = LANGS.map(function (o) {
+        return '<button type="button" class="lang-option" data-lang="' + o.id + '" aria-pressed="' + (o.id === l.id) + '"><strong lang="' + o.id + '">' + esc(o.own) + '</strong><span>' + esc(o.name) + '</span></button>';
+      }).join('');
+    }
+    function closeLang() { if (langSheet.hasAttribute('open')) { langSheet.close ? langSheet.close() : langSheet.removeAttribute('open'); } }
+    $('deck-lang').addEventListener('click', function () {
+      if (dialogOpen()) return;
+      stopSpeech();
+      langSheet.showModal ? langSheet.showModal() : langSheet.setAttribute('open', '');
+    });
+    $('lang-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lang]');
+      if (!b) return;
+      langId = b.getAttribute('data-lang');
+      store.set('vb.lang', langId);
+      track('language', { setting_value: langId });
+      renderLang();
+      if (state.revealed) fillCard();
+      closeLang();
+    });
+    langSheet.addEventListener('click', function (e) { if (e.target === langSheet) closeLang(); });
+
     /* ================= Screens ================= */
     var current = 'home';
     var scrolls = { home: 0, list: 0 };   /* like a native app, Home and the list come back where you left them */
@@ -1007,7 +1064,7 @@
     /* ================= All words ================= */
     var searchBox = $('search');
     function searchText(w) {
-      return [w.word, w.meaning, w.urdu || ''].concat((w.forms || []).map(function (f) { return f[0]; }), w.find || []).join('\n').toLowerCase();
+      return [w.word, w.meaning, (w.tr && w.tr[lang().id]) || ''].concat((w.forms || []).map(function (f) { return f[0]; }), w.find || []).join('\n').toLowerCase();
     }
     function found() {
       var q = searchBox.value.trim().toLowerCase();
@@ -1148,7 +1205,7 @@
             '<button type="button" class="say-word" data-say="' + esc(w.word) + '" aria-label="Hear the word">' + (canSpeak ? '<span class="say-icon is-mini" aria-hidden="true">' + SOUND + '</span>' : '') + '<span>' + esc(w.sayIt || '') + '</span></button>' +
             '<div class="kinds">' + kind(w.type) + (w.typeNote ? '<span>' + esc(w.typeNote) + '</span>' : '') + '</div>' +
           '</div></div>' +
-          '<div class="meanings">' + (w.meaning ? '<p class="meaning" lang="en-GB">' + esc(w.meaning) + '</p>' : '') + (w.urdu ? '<p class="urdu" lang="ur" dir="rtl">' + esc(w.urdu) + '</p>' : '') + '</div>' +
+          '<div class="meanings">' + (w.meaning ? '<p class="meaning" lang="en-GB">' + esc(w.meaning) + '</p>' : '') + nativeHtml(w) + '</div>' +
         '</div><div class="card-col">' +
           part('use', 'When to use it', w.context && '<p lang="en-GB">' + esc(w.context) + '</p>') +
           part('examples', 'Examples', examplesHtml(w)) +
@@ -1312,7 +1369,7 @@
     function goHome() { showHome(); stepBack(depth); }
     function goBack() { showList(currentWord() && currentWord().id); stepBack(1); }     /* from a deck to the list it came from */
     if (history.state && history.state.vb) { try { history.replaceState(null, ''); } catch (e) {} }  /* fresh start after a reload */
-    function dialogOpen() { return installSheet.hasAttribute('open'); }
+    function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open'); }
     window.addEventListener('popstate', function (e) {
       var s = (e.state && e.state.vb) || 'home';
       depth = (e.state && e.state.depth) || 0;
@@ -1322,6 +1379,7 @@
         if (current !== s) pushEntry(current);
         return;
       }
+      if (langSheet.hasAttribute('open')) { closeLang(); pushEntry(current); return; }   /* Back only closes the sheet */
       if (installSheet.hasAttribute('open')) closeInstall('back');
       if (s === 'list') showList(state.deck && current === 'deck' && currentWord() ? currentWord().id : null);
       else if (current !== 'home' || s !== 'home') { if (s !== 'home') { depth = 0; try { history.replaceState(null, ''); } catch (x) {} } showHome(); }
@@ -1730,6 +1788,7 @@
     });
 
     /* ================= Start ================= */
+    renderLang();
     renderHome();
 
     /* Launch splash: stays until the fonts are in (at most 1.5 s), and at least 0.7 s after the page

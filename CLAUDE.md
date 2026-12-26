@@ -4,11 +4,12 @@ A vocabulary app for one adult learner. `README.md` lists the files.
 
 ## The most important rule: a small learning page, in one view
 
-After the tap, the card teaches the word like a good dictionary page, but **it never scrolls, on any screen**. In this order: a small picture beside the word, how to say it, and the kind of word (noun, verb...); the meaning in English with **the word in Urdu** beside it; when to use it; two examples; other forms; similar and opposite words.
+After the tap, the card teaches the word like a good dictionary page, but **it never scrolls, on any screen**. In this order: a small picture beside the word, how to say it, and the kind of word (noun, verb...); the meaning in English; when to use it; two examples; other forms; similar and opposite words.
 
 - Keep every line short and easy. If something does not fit, shorten the words; do not add "more" buttons, tabs or scrolling. On small screens the app first makes the text smaller, then leaves out the least important parts (`fitCard` in `index.html`).
 - The picture helps, but it is small: learning details matter more.
-- Urdu is only the word itself (one word, two at most). No Urdu sentences, no Urdu buttons, no language setting.
+- The app is for anyone, so a card is in English only until the user picks a language with the globe button at its top right. Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
+- The languages are in `VOCAB_LANGUAGES` in `words.js`: Urdu, Hindi, Arabic, Spanish, French. A new language needs a line there and its word in `tr` for every entry.
 - No pronunciation symbols; `sayIt` is enough.
 - Nothing pops up by itself.
 
@@ -29,7 +30,7 @@ A message that is only words or phrases means "add these". Do not ask for confir
 1. Fix obvious spelling mistakes and say so. If a word is already in the app, say so and do not add it twice.
 2. If the sentence where the word was found is included, use that meaning. Otherwise use the most common one.
 3. Check the facts, write the card, and draw the picture. The whole message gets one new batch number.
-4. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap.
+4. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap, and with each language chosen.
 5. Reply with a short list: each word, its meaning in one line, and anything you are unsure of. Commit.
 
 With many words, work in groups of about 10. Do not lower the quality of the drawings to go faster.
@@ -38,7 +39,7 @@ With many words, work in groups of about 10. Do not lower the quality of the dra
 
 British English, in plain words that are easier than the word itself. **Accuracy matters most, because the owner will learn whatever the card says.**
 
-- Check the meaning, pronunciation, forms and use in a trusted dictionary (Cambridge, Oxford Learner's, Merriam-Webster), not from memory. Those sites may refuse to open directly; do not work around that. Search results limited to those sites usually show enough. Longman, Wiktionary and vocabulary.com are useful second sources, and Rekhta for the Urdu word.
+- Check the meaning, pronunciation, forms and use in a trusted dictionary (Cambridge, Oxford Learner's, Merriam-Webster), not from memory. Those sites may refuse to open directly; do not work around that. Search results limited to those sites usually show enough. Longman, Wiktionary and vocabulary.com are useful second sources, Rekhta for Urdu, and Reverso, Cambridge, WordReference, SpanishDict and Shabdkosh for the other languages. Match the form: *shied* is past, so its translations are past too.
 - Write the meanings and examples yourself. Do not copy them.
 - Never invent a form. Leave it out.
 - If something could not be checked, tell the owner which word and what.
@@ -50,7 +51,7 @@ British English, in plain words that are easier than the word itself. **Accuracy
   sayIt: 'pruh-KRAS-ti-nayt',
   added: '2026-01-31', batch: 1,
   meaning: 'One short sentence, at most 60 letters.',
-  urdu: 'ٹال مٹول کرنا',                // only the word in Urdu
+  tr: { ur: 'ٹال مٹول کرنا', hi: '...', ar: '...', es: '...', fr: '...' },   // only the word, at most 20 letters each
   context: 'When to use it: who or what it is about, where you meet it, what it does not mean. At most 105 letters.',
   examples: ['Matches the picture, with the word in *stars*. At most 65 letters.', 'A second one, at most 58 letters.'],
   forms: [['procrastinates', 'he, she'], ...],   // [form, label], at most three. Labels: plural, today, he, she, now, past, more, most, noun, verb, adjective

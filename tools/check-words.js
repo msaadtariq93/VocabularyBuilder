@@ -4,16 +4,17 @@
 'use strict';
 require('../words.js');
 require('../pictures.js');
-const words = globalThis.VOCAB_WORDS, pictures = globalThis.PICTURES;
+const words = globalThis.VOCAB_WORDS, languages = globalThis.VOCAB_LANGUAGES, pictures = globalThis.PICTURES;
 const problems = [], TYPES = ['noun', 'verb', 'adjective', 'adverb', 'phrase', 'idiom', 'phrasal verb'],
-  KNOWN = ['id', 'word', 'type', 'typeNote', 'sayIt', 'added', 'batch', 'meaning', 'urdu', 'context', 'examples', 'forms', 'similar', 'opposite', 'find', 'alt'];
+  KNOWN = ['id', 'word', 'type', 'typeNote', 'sayIt', 'added', 'batch', 'meaning', 'tr', 'context', 'examples', 'forms', 'similar', 'opposite', 'find', 'alt'];
 const text = v => typeof v === 'string' && v.trim() !== '';
+const ARABIC = /^[\u0600-\u06ff\s]+$/, SCRIPTS = { ur: ARABIC, ar: ARABIC, hi: /^[\u0900-\u097f\s]+$/, es: /^[a-záéíóúüñ\s]+$/i, fr: /^[a-zàâäçéèêëîïôöùûüœ’'\s-]+$/i };
 const ids = new Map(), names = new Map(), svgIds = new Set();
 
 words.forEach((w, n) => {
   const name = w.word || w.id || 'entry ' + (n + 1), bad = m => problems.push(name + ': ' + m);
   const long = (v, most, what) => { const size = String(v || '').replace(/\*/g, '').length; if (size > most) bad(what + ' is too long for the card: ' + size + ' letters, at most ' + most); };
-  ['id', 'word', 'type', 'sayIt', 'added', 'meaning', 'urdu', 'context', 'alt'].forEach(f => { if (!text(w[f])) bad('no ' + f); });
+  ['id', 'word', 'type', 'sayIt', 'added', 'meaning', 'context', 'alt'].forEach(f => { if (!text(w[f])) bad('no ' + f); });
   Object.keys(w).forEach(f => { if (!KNOWN.includes(f)) bad('"' + f + '" is not used by the app'); });
   if (text(w.id) && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(w.id)) bad('id should be small letters and hyphens');
   if (text(w.type) && !TYPES.includes(w.type)) bad('unknown type "' + w.type + '"');
@@ -21,8 +22,14 @@ words.forEach((w, n) => {
   if (!Number.isInteger(w.batch) || w.batch < 1) bad('no batch number');
   if (ids.has(w.id)) bad('the id is used twice'); ids.set(w.id, name);
   const low = String(w.word).toLowerCase(); if (names.has(low)) bad('the word is in the app twice'); names.set(low, name);
-  long(w.meaning, 60, 'the meaning'); long(w.urdu, 20, 'the Urdu meaning'); long(w.context, 105, 'the context');
-  if (text(w.urdu) && !/^[\u0600-\u06ff\s]+$/.test(w.urdu)) bad('the Urdu meaning should be only the word in Urdu');
+  long(w.meaning, 60, 'the meaning'); long(w.context, 105, 'the context');
+  languages.forEach(l => {
+    const v = (w.tr || {})[l.id];
+    if (!text(v)) return bad('no word in ' + l.name);
+    long(v, 20, 'the word in ' + l.name);
+    if (SCRIPTS[l.id] && !SCRIPTS[l.id].test(v)) bad('the word in ' + l.name + ' has letters from another script: ' + v);
+  });
+  Object.keys(w.tr || {}).forEach(k => { if (!languages.some(l => l.id === k)) bad('tr has "' + k + '", which is not in VOCAB_LANGUAGES'); });
   if (!Array.isArray(w.examples) || w.examples.length !== 2) bad('needs two examples');
   (w.examples || []).forEach((e, k) => { long(e, k ? 58 : 65, 'example ' + (k + 1)); if (!/\*[^*]+\*/.test(e)) bad('example ' + (k + 1) + ' does not mark the word with *stars*'); });
   (w.forms || []).forEach(f => { if (!Array.isArray(f) || f.length !== 2 || !f.every(text)) bad('a form should be [form, label]'); });

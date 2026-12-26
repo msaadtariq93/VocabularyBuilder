@@ -25,7 +25,7 @@ How to write a word and draw its picture is in `CLAUDE.md`.
 - **Address.** Its home is `msaadtariq.com/vocabularybuilder/`. Every path is relative, so any other folder works too. The host should send the address without the last slash to the one with it. The app copes if it does not, but the browser console then shows a few failed early requests.
 - **Updates.** The page, `words.js` and `pictures.js` are fetched fresh at each launch, or taken from the saved copy after 3 seconds. After changing a font, an icon or the manifest, raise the number in `CACHE` at the top of `sw.js`.
 - **Name.** "My Word Cards" is a working name. To change it, search for it in `index.html`, `manifest.webmanifest` and this file.
-- **On the device.** Everything is kept under `vb.` (progress, tips already seen). Nothing is sent anywhere except the visit counts below.
+- **On the device.** Everything is kept under `vb.` (chosen language, progress, tips already seen). Nothing is sent anywhere except the visit counts below.
 - **Analytics.** Google Analytics `G-99PCLQTB0Q`, made for this app only. It loads only on `msaadtariq.com`, never on a local preview, and the app does not need it.
 - **Practice days.** "I know it" brings a word back after 1, 3, 7, 14 and then 30 days. "Still learning" brings it back tomorrow. Pressing "I know it" before a word is due does not move it further on.
 

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "My Word Cards",
   "short_name": "My Word Cards",
-  "description": "Difficult English words as picture cards: the meaning in English and Urdu, when to use each word, examples and forms. Works offline.",
+  "description": "Difficult English words as picture cards: the meaning in English and in your own language, when to use each word, examples and forms. Works offline.",
   "lang": "en-GB",
   "dir": "ltr",
   "start_url": "./",
