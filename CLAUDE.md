@@ -14,7 +14,7 @@ After the tap, the card teaches the word like a good dictionary page, but **it n
 - The app is for anyone, so a card is in English only until the user picks a language from the three small, faint dots at its top right (same as Learning-Cards; keep them quiet, never a prominent button). Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
 - The languages are in `VOCAB_LANGUAGES` in `words.js`: Urdu, Hindi, Arabic, Spanish, French. A new language needs a line there and its word in `tr` for every entry.
 - No pronunciation symbols; `sayIt` is enough.
-- **Every action button is one word:** Reveal, Know, Practise, Search, Install, Later, Skip, OK. Never two.
+- **Every action button is one word:** Reveal, Know, Learning, Search, Install, Later, Skip, OK. Never two.
 - Nothing pops up by itself.
 
 ## Always
@@ -22,7 +22,7 @@ After the tap, the card teaches the word like a good dictionary page, but **it n
 - Never deploy, publish or push until the owner asks. Commit here.
 - The design came from the owner's Learning-Cards project. Only read that project; never change, commit or push anything there. Never bring over its name, links, analytics IDs, kids' cards, photos or recordings.
 - Analytics: only `G-99PCLQTB0Q`. The app must work without it.
-- **Home has one category tile, All words, and it opens the cards straight away**, at the card that was open last. After the last card, Home again. The owner had the other decks (practice for today, new words), the days a word came back and the Done screen removed, and did not want the word list as the first screen: it is only for finding a word, behind the small Search button. Know puts a tick beside the word in that list, Practise an arrow going round, and that is all they do.
+- **Home has one category tile, All words, and it opens the cards straight away**, at the card that was open last. After the last card, Home again. The owner had the other decks (practice for today, new words), the days a word came back and the Done screen removed, and did not want the word list as the first screen: it is only for finding a word, behind the small Search button. Know puts a tick beside the word in that list, Learning an arrow going round, and that is all they do.
 - One category for now: no themes in the app, in `words.js` or in the checker. Categories come later.
 - Device storage keys start with `vb.`, caches with `vocab-`. Keep every path relative.
 - No scores, streaks or timers.

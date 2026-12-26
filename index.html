@@ -350,9 +350,9 @@
     }
     .list-word:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
     .list-word strong { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; }
-    /* your last answer: a green tick (Know) or an arrow going round (Practise) */
+    /* your last answer: a green tick (Know) or an arrow going round (Learning) */
     .word-mark { flex: none; width: 26px; height: 26px; margin-left: auto; padding: 4px; border-radius: 50%; background: var(--c-check); color: #FFFFFF; }
-    .word-mark.is-practise { background: #FFE0B8; color: #A34B00; }
+    .word-mark.is-learning { background: #FFE0B8; color: #A34B00; }
     .list-none { padding: var(--sp-8) var(--sp-4); text-align: center; color: var(--c-ink-soft); font-weight: 700; }
 
     /* the kind of word: one colour each */
@@ -799,7 +799,7 @@
             </div>
 
             <footer class="answers is-off" id="answers">
-              <button type="button" class="answer-btn" id="practise-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Practise</button>
+              <button type="button" class="answer-btn" id="learning-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Learning</button>
               <button type="button" class="answer-btn is-know" id="know-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Know</button>
             </footer>
           </section>
@@ -848,7 +848,7 @@
       return !w.family;
     }).sort(function (a, b) { return a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }); });
     /* ================= Storage (falls back to memory) =================
-       vb.progress  { word id: { last } }: your last answer, 'know' or 'practise' (older visits saved 'still' for practise)
+       vb.progress  { word id: { last } }: your last answer, 'know' or 'learning' (older visits saved 'still' or 'practise' for learning)
        vb.at        the word to start from: the card that was open last
        vb.lang      the language shown beside the English meaning; none until one is chosen
        vb.howto, vb.installHave: the coach marks and the install popup */
@@ -868,19 +868,19 @@
       try { if (window.ANALYTICS_ON) window.gtag('event', name, params || {}); } catch (e) { /* analytics unavailable */ }
     }
 
-    /* ================= Know and Practise =================
+    /* ================= Know and Learning =================
        The answer only puts a small mark beside the word in the list. No days, no rounds: every word is always there. */
     var progress = store.get('vb.progress', {});
     if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};
     function saveAnswer(id, knows) {
-      progress[id] = { last: knows ? 'know' : 'practise' };
+      progress[id] = { last: knows ? 'know' : 'learning' };
       store.set('vb.progress', progress);
     }
     function markHtml(w) {
       var last = progress[w.id] && progress[w.id].last;
       if (!last) return '';
       var knows = last === 'know';
-      return '<svg class="word-mark' + (knows ? '' : ' is-practise') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + (knows ? 'You know this' : 'Keep practising') + '">' +
+      return '<svg class="word-mark' + (knows ? '' : ' is-learning') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + (knows ? 'You know this' : 'Still learning') + '">' +
         (knows ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4"/><path d="M19.8 3.5v4.3h-4.3"/>') + '</svg>';
     }
 
@@ -1208,13 +1208,13 @@
       if (!state.revealed) return;
       var id = currentWord().id;
       saveAnswer(id, knows);
-      track('card_answer', { word: id, setting_value: knows ? 'know' : 'practise' });
+      track('card_answer', { word: id, setting_value: knows ? 'know' : 'learning' });
       go(1);
     }
     /* the answers appear near where Reveal was, so the second tap of a double tap must not count as an answer (detail is 0 for the keyboard) */
     function tooSoon(e) { return e.detail && Date.now() - revealedAt < 350; }
     $('know-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(true); });
-    $('practise-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(false); });
+    $('learning-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(false); });
 
     /* Speech: British English to match the card spellings (trousers, pyjamas, mittens).
        Uses an en-GB voice when the device has one, otherwise any English voice. */
@@ -1484,7 +1484,7 @@
       coachStill();
       $('coach-skip').textContent = s === 3 ? 'OK' : 'Skip';
       $('coach-text').textContent = s === 1 ? 'Guess the meaning, then tap \u201cReveal\u201d'
-                                  : s === 2 ? 'Tap \u201cKnow\u201d if you know it, or \u201cPractise\u201d to keep practising'
+                                  : s === 2 ? 'Tap \u201cKnow\u201d if you know it, or \u201cLearning\u201d if not yet'
                                   : (isShort ? 'Slide the card left or right' : 'Slide to move between cards: left for next, right to go back');
       coachTip.className = 'coach-tip' + (isShort ? ' is-compact' : '');
       /* step 1 lights up Reveal; step 2 points at the two answers; step 3 lights up the whole card */
