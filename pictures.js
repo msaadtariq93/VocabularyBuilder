@@ -453,9 +453,8 @@
         legs: [[[180, 170], [179, 210]], [[220, 170], [221, 210]]], arms: [[[139, 150], [143, 180]], [[261, 150], [257, 180]]] });
       return fkRoom({ window: false, wall: '#EAF7F0', floor: '#CFE6D8', floorY: 204 }) +
         fkShadow(62, 224, 28) + fkPerson(62, 226, tall) + fkShadow(200, 224, 50) + fkPerson(200, 224, man) +
-        sizeArrow(134, 31, 266, 31, GOLD) + label(200, 22, 'broad', 18) +
-        sizeArrow(294, 54, 294, 222, GOLD) + label(293, 45, 'short', 18) +
-        label(116, 58, 'tall,', 16, '#5A6390') + label(116, 76, 'thin', 16, '#5A6390');
+        sizeArrow(134, 26, 266, 26, GOLD) +
+        sizeArrow(294, 54, 294, 222, GOLD);
     }
   };
 

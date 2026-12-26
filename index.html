@@ -14,7 +14,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>My Word Cards</title>
-  <meta name="description" content="Difficult English words as picture cards: a picture, a short meaning and one example. Works offline." />
+  <meta name="description" content="Difficult English words as picture cards: the meaning in English and Urdu, when to use each word, examples and forms. Works offline." />
   <meta name="theme-color" content="#FFC93C" />   <!-- splash yellow; Home sets the page colour once the splash fades -->
   <meta name="color-scheme" content="light" />
   <meta name="format-detection" content="telephone=no" />
@@ -45,6 +45,15 @@
       font-weight: 200 1000;
       font-display: swap;
       src: url("fonts/nunito.woff2") format("woff2");
+    }
+    /* the Urdu meaning; Arabic-script letters only */
+    @font-face {
+      font-family: "Noto Nastaliq Urdu";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/noto-nastaliq-urdu.woff2") format("woff2");
+      unicode-range: U+20, U+A0, U+600-6FF, U+750-77F, U+8A0-8FF, U+200C-200E, U+FB50-FDFF;
     }
 
     /* ===== Launch splash: sunny yellow (same as the manifest background_color, so it follows the phone's own
@@ -352,6 +361,10 @@
     .list-word strong { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; }
     .list-none { padding: var(--sp-8) var(--sp-4); text-align: center; color: var(--c-ink-soft); font-weight: 700; }
 
+    /* the kind of word: one colour each */
+    .kind { --k: #E3E9F8; flex: none; display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: var(--k); font-size: 14px; font-weight: 800; line-height: 1.5; }
+    .k-noun { --k: #FFD766; } .k-verb { --k: #8FE0B0; } .k-adjective { --k: #FFB3CB; } .k-adverb { --k: #9BDCFF; }
+
     /* ---------- a deck ---------- */
     .deck-head { padding: var(--sp-3) var(--sp-4) var(--sp-2); }
     .deck-title {
@@ -416,35 +429,54 @@
     }
     .ask-mark:active, .card.is-shut:active .ask-mark { transform: translateY(5px); box-shadow: 0 1px 0 var(--c-ink-shadow); }
 
-    /* after the tap, all in one view: picture, word, meaning, one example. The picture gives up height when space is short,
-       and fitCard() in the script makes the text smaller if that is not enough */
-    .card-open { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: pan-y; padding: var(--sp-3); border-radius: inherit; }
+    /* after the tap: a small learning page, all in one view. Nothing scrolls; fitCard() in the script makes the text smaller,
+       and leaves out the least important parts, only when a screen is too small */
+    .card-open { --t: 16px; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; overflow: hidden; touch-action: pan-y; padding: 14px 16px 16px; border-radius: inherit; }
+    .card-open > * { flex: none; }
+    .card-col { display: contents; }
     .app .card-open:focus-visible { outline-offset: -4px; }
     .card-open.is-flipping { animation: flip-in var(--dur-med) var(--ease-pop); transform-origin: 50% 0; }
     @keyframes flip-in { from { opacity: 0; transform: perspective(900px) rotateX(-40deg); } to { opacity: 1; transform: none; } }
-    .card-media { position: relative; flex: 0 1 auto; width: 100%; min-height: 160px; aspect-ratio: 4 / 3; border-radius: calc(var(--r-xl) - 10px); background: #EEF3FC; overflow: hidden; }
+    .top { display: flex; align-items: center; gap: 14px; }
+    .card-media { position: relative; flex: none; width: 44%; max-width: 260px; aspect-ratio: 4 / 3; border-radius: var(--r-md); background: #EEF3FC; overflow: hidden; }
     .card-media svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
     /* a drawn room runs past the picture's edges, so it fills the whole box */
     .card-media svg:has(.fk-room) { overflow: visible; }
-    .card-text { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) 0; }
-    .say-word { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); width: 100%; padding: var(--sp-1) 0; border: 0; border-radius: var(--r-lg); background: none; cursor: pointer; }
-    :where(.app) .say-word { color: var(--c-ink); }
-    .word { min-width: 0; font-family: var(--font-display); font-size: clamp(30px, 9.6vw, 44px); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
-    .app .meaning { text-align: center; font-size: 24px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
-    .example { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: #F4F8FF; }
-    .example p { flex: 1; min-width: 0; line-height: 1.45; text-wrap: pretty; }
-    /* small phones: smaller text first, and only then no example */
-    .is-snug .card-media { min-height: 110px; }
-    .is-snug .word { font-size: 30px; }
-    .app .is-snug .meaning { font-size: 18px; }
-    .is-snug .card-text { gap: 2px; padding-top: 2px; }
-    .is-snug .say-word { padding: 0; }
-    .is-snug .say-word .say-icon { width: 36px; height: 36px; }
-    .is-snug .example { padding-block: var(--sp-2); }
-    .app .is-snug .example p { font-size: var(--fs-sm); line-height: 1.35; }
-    .is-tiny .example { display: none; }
-    .is-tiny .card-media { min-height: 70px; }
-    .app .is-tiny .meaning { font-size: 16px; }
+    .head { flex: 1; min-width: 0; display: grid; gap: 6px; justify-items: start; container-type: inline-size; }
+    .word { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; font-size: 30px; font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 44px); }
+    .say-word { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; font: inherit; font-weight: 800; line-height: 1.2; cursor: pointer; }
+    :where(.app) .say-word { color: var(--c-ink-soft); }
+    .kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 15px; font-weight: 700; color: var(--c-ink-soft); }
+    /* the meaning, in English and in Urdu: the one thing to remember, so it stands out */
+    .meanings { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 18px 10px 14px; border-radius: var(--r-md); background: #FFF3CC; }
+    .app .meaning { flex: 1; min-width: 0; font-size: calc(var(--t) + 3px); font-weight: 800; line-height: 1.3; text-wrap: pretty; }
+    .app .urdu { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", serif; flex: none; max-width: 45%; font-size: calc(var(--t) + 9px); font-weight: 600; line-height: 1.9; text-align: center; transform: translateY(.14em); }
+    .part h3 { margin: 0 0 2px; font-family: var(--font-body); font-size: 14px; font-weight: 800; line-height: 1.3; color: #3767C9; }
+    .part p { font-size: var(--t); line-height: 1.38; text-wrap: pretty; }
+    .examples { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .examples li { display: flex; align-items: center; gap: 10px; }
+    .examples p { flex: 1; min-width: 0; }
+    .app .say-icon.is-mini { position: relative; width: 34px; height: 34px; box-shadow: 0 2px 0 var(--cat-deep); }
+    .say-icon.is-mini .od-icon { --od-icon-size: 18px; }
+    .say-icon.is-mini::after { content: ""; position: absolute; inset: -5px; }      /* easier to hit than it looks */
+    .forms { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .forms li { padding: 3px 11px; border-radius: var(--r-pill); background: #EEF3FC; font-size: calc(var(--t) - 1px); font-weight: 800; line-height: 1.4; }
+    .forms small { margin-left: 5px; font-size: 13px; font-weight: 700; color: var(--c-ink-soft); }
+    .near { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .app .near p { font-size: calc(var(--t) - 1px); }
+    .near b { color: #3767C9; }
+    /* small screens, step by step: smaller text; then no similar words and one example; then no other forms; then no example */
+    .is-snug { --t: 14.5px; gap: 5px; }
+    .is-snug .card-media { width: 38%; }
+    .is-snug .word { font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 36px); }
+    .is-snug .head { gap: 4px; }
+    .is-snug .meanings { padding: 6px 16px 6px 12px; }
+    .app .is-snug .urdu { line-height: 1.75; }
+    .is-snug .examples { gap: 3px; }
+    .is-tight .near, .is-tight .examples li + li { display: none; }
+    .is-small .part-forms { display: none; }
+    .is-tiny .part-examples { display: none; }
+    .is-tiny { --t: 14px; }
     .app mark { padding: 0 5px; margin: 0 -1px; border-radius: 7px; background: #FFDD80; color: inherit; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
     /* the two answers. They keep their place while hidden, so nothing jumps */
@@ -532,6 +564,7 @@
     .install-actions button[hidden] { display: none; }
     .install-later { background: #EEF3FC; color: var(--c-ink); }
     .install-go { background: var(--c-ink); color: #FFFFFF; }
+    @media (min-width: 641px) and (min-height: 700px) { .card-open { --t: 19px; gap: 12px; padding: 20px 24px 24px; } .card-open.is-snug { --t: 16px; gap: 8px; } .card-open.is-tight { --t: 15px; } .word { font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 56px); } }
     /* ---------- small phones, or a phone browser showing its bars: smaller bars, more room for the card ---------- */
     @media (orientation: portrait) and (max-height: 660px) {
       .deck-head { padding-block: var(--sp-2) 0; }
@@ -539,11 +572,11 @@
       .deck-title { font-size: var(--fs-lg); }
       .progress { padding-top: var(--sp-2); }
       .deck-body { padding: var(--sp-3) var(--sp-3) var(--sp-4); }
-      .card-open { padding: var(--sp-2); }
+      .card-open { padding: 8px 12px 10px; }
       .answers { padding: 0 var(--sp-3) var(--sp-3); }
       .answer-btn { min-height: 50px; }
     }
-    /* ---------- phone turned sideways: picture on the left, the words beside it ---------- */
+    /* ---------- phone turned sideways: the meaning on the left, how to use it on the right ---------- */
     @media (orientation: landscape) and (max-height: 540px) {
       .app { max-width: 900px; }
       .home-body { padding-block: var(--sp-3); }
@@ -569,13 +602,18 @@
       .card-front .front-sound { grid-row: 2; }
       .card-front > .say-icon { grid-row: 1 / 3; grid-column: 2; }
       .card-front > .ask-mark { grid-row: 1 / 3; grid-column: 3; margin: 0; }
-      .card-open { flex-direction: row; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2); }
-      .card-media { flex: 0 0 43%; width: auto; min-height: 0; aspect-ratio: auto; }
-      .card-text, .is-snug .card-text { flex: 1; min-width: 0; min-height: 0; padding: 0; }
-      .card-text > :first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--sp-3); }
-      .say-word { width: auto; }
-      .word { font-size: 32px; }
-      .app .meaning { font-size: 19px; }
+      .card-open { flex-direction: row; gap: 18px; padding: 10px 16px; }
+      .card-col { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 5px; }
+      .card-col > * { flex: none; }
+      /* the smallest phones, sideways */
+      .is-tiny { padding-block: 6px; gap: 12px; }
+      .is-tiny .card-col:first-child { flex-grow: 1.3; }
+      .is-tiny .card-media { width: 30%; }
+      .is-tiny .head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+      .is-tiny .word { width: 100%; font-size: 26px; }
+      .is-tiny .say-word .say-icon { width: 28px; height: 28px; }
+      .is-tiny .meanings { padding: 2px 12px; }
+      .app .is-tiny .meaning { font-size: 15px; line-height: 1.25; }
       .answers { padding-block: var(--sp-1) var(--sp-3); }
       .answer-btn { min-height: 48px; }
       /* sideways Done: no big tick (the words say it), smaller tiles, so it all fits */
@@ -969,18 +1007,19 @@
     /* ================= All words ================= */
     var searchBox = $('search');
     function searchText(w) {
-      return [w.word, w.meaning].concat(w.find || []).join('\n').toLowerCase();
+      return [w.word, w.meaning, w.urdu || ''].concat((w.forms || []).map(function (f) { return f[0]; }), w.find || []).join('\n').toLowerCase();
     }
     function found() {
       var q = searchBox.value.trim().toLowerCase();
       return !q ? WORDS : WORDS.filter(function (w) { return searchText(w).indexOf(q) !== -1; });
     }
+    function kind(type) { return type ? '<span class="kind k-' + esc(type.split(' ')[0]) + '">' + esc(type) + '</span>' : ''; }
     function renderList() {
       var list = found(), letter = '', html = '';
       list.forEach(function (w) {
         var l = w.word.charAt(0).toUpperCase();
         if (l !== letter) { html += (letter ? '</ul>' : '') + '<h2 class="list-letter">' + esc(l) + '</h2><ul class="list-words">'; letter = l; }
-        html += '<li><button type="button" class="list-word" data-word="' + esc(w.id) + '"><strong lang="en-GB">' + esc(w.word) + '</strong></button></li>';
+        html += '<li><button type="button" class="list-word" data-word="' + esc(w.id) + '"><strong lang="en-GB">' + esc(w.word) + '</strong>' + kind(w.type) + '</button></li>';
       });
       $('list-body').innerHTML = list.length ? html + '</ul>' : '<p class="list-none">' + (WORDS.length ? 'No words found.' : 'No words yet.') + '</p>';
       $('list-count').textContent = searchBox.value ? words(list.length) + ' found' : '';
@@ -1048,7 +1087,7 @@
       answers.classList.add('is-off');
       $('front-word').textContent = w.word;
       /* the size follows the longest part, so a long word still fits on one line */
-      $('front-word').style.setProperty('--n', Math.max(5, w.word.split(/[\s-]/).reduce(function (n, p) { return Math.max(n, p.length); }, 0)));
+      $('front-word').style.setProperty('--n', longest(w.word));
       $('front-say-it').textContent = w.sayIt || '';
       $('front-say').hidden = !canSpeak;
       $('deck-count').textContent = 'Card ' + (state.i + 1) + ' of ' + total;
@@ -1063,7 +1102,7 @@
     }
 
     /* ---- The open card: picture, word, meaning, one example. A part is left out when the word has nothing for it. ---- */
-    function sayBtn(text, label) { return canSpeak ? '<button type="button" class="say-icon is-sm" data-say="' + esc(text) + '" aria-label="' + esc(label) + '">' + SOUND + '</button>' : ''; }
+    function sayBtn(text, label) { return canSpeak ? '<button type="button" class="say-icon is-mini" data-say="' + esc(text) + '" aria-label="' + esc(label) + '">' + SOUND + '</button>' : ''; }
 
     function pictureHtml(w) {
       try {
@@ -1071,30 +1110,50 @@
         return draw ? '<div class="card-media"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(w.alt || 'Picture for ' + w.word) + '">' + draw() + '</svg></div>' : '';
       } catch (e) { return ''; }          /* a broken drawing must not stop the card */
     }
-    function exampleHtml(w) {
-      var x = w.example;
-      return x ? '<div class="example"><p lang="en-GB">' + esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>') + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</div>' : '';
+    function longest(word) { return word.split(/[\s-]/).reduce(function (n, p) { return Math.max(n, p.length); }, 5); }
+    function part(name, title, inner) { return inner ? '<section class="part part-' + name + '"><h3>' + title + '</h3>' + inner + '</section>' : ''; }
+    function list(a) { return a && a.length ? a : null; }
+    function examplesHtml(w) {
+      return list(w.examples) && '<ul class="examples" lang="en-GB">' + w.examples.map(function (x) {
+        return '<li><p>' + esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>') + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</li>';
+      }).join('') + '</ul>';
     }
-    /* Nothing scrolls on the open card. The picture shrinks first (in the styles); if the text still does not fit, it gets
-       smaller, and on the very smallest screens the example goes. */
+    function formsHtml(w) {
+      return list(w.forms) && '<ul class="forms" lang="en-GB">' + w.forms.map(function (f) { return '<li>' + esc(f[0]) + '<small>' + esc(f[1]) + '</small></li>'; }).join('') + '</ul>';
+    }
+    function nearHtml(w) {
+      var row = function (title, a) { return list(a) ? '<p><b>' + title + '</b> ' + esc(a.join(', ')) + '</p>' : ''; };
+      var html = row('Similar', w.similar) + row('Opposite', w.opposite);
+      return html && '<div class="part near" lang="en-GB">' + html + '</div>';
+    }
+    /* Nothing scrolls on the open card. When a screen is too small for all of it, these steps (see the styles) make it fit. */
+    var FIT = ['is-snug', 'is-tight', 'is-small', 'is-tiny'];
+    function overflows() {
+      return [openEl].concat([].slice.call(openEl.querySelectorAll('.card-col'))).some(function (el) { return el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 0; });
+    }
     function fitCard() {
       if (openEl.hidden) return;
-      openEl.classList.remove('is-snug', 'is-tiny');
-      ['is-snug', 'is-tiny'].forEach(function (c) {
-        var text = openEl.querySelector('.card-text');
-        if (openEl.scrollHeight > openEl.clientHeight + 1 || (text && text.scrollHeight > text.clientHeight + 1)) openEl.classList.add(c);
-      });
+      FIT.forEach(function (c) { openEl.classList.remove(c); });
+      FIT.forEach(function (c) { if (overflows()) openEl.classList.add(c); });
     }
     window.addEventListener('resize', fitCard);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitCard);
 
     function fillCard() {
       var w = currentWord();
-      openEl.innerHTML = pictureHtml(w) +
-        '<div class="card-text">' +
-          '<button type="button" class="say-word" data-say="' + esc(w.word) + '" aria-label="' + esc(w.word) + '. Hear it again"><span class="word" lang="en-GB">' + esc(w.word) + '</span>' + (canSpeak ? '<span class="say-icon is-sm" aria-hidden="true">' + SOUND + '</span>' : '') + '</button>' +
-          (w.meaning ? '<p class="meaning" lang="en-GB">' + esc(w.meaning) + '</p>' : '') +
-          exampleHtml(w) +
+      openEl.innerHTML =
+        '<div class="card-col">' +
+          '<div class="top">' + pictureHtml(w) + '<div class="head">' +
+            '<h2 class="word" lang="en-GB" style="--n:' + longest(w.word) + '">' + esc(w.word) + '</h2>' +
+            '<button type="button" class="say-word" data-say="' + esc(w.word) + '" aria-label="Hear the word">' + (canSpeak ? '<span class="say-icon is-mini" aria-hidden="true">' + SOUND + '</span>' : '') + '<span>' + esc(w.sayIt || '') + '</span></button>' +
+            '<div class="kinds">' + kind(w.type) + (w.typeNote ? '<span>' + esc(w.typeNote) + '</span>' : '') + '</div>' +
+          '</div></div>' +
+          '<div class="meanings">' + (w.meaning ? '<p class="meaning" lang="en-GB">' + esc(w.meaning) + '</p>' : '') + (w.urdu ? '<p class="urdu" lang="ur" dir="rtl">' + esc(w.urdu) + '</p>' : '') + '</div>' +
+        '</div><div class="card-col">' +
+          part('use', 'When to use it', w.context && '<p lang="en-GB">' + esc(w.context) + '</p>') +
+          part('examples', 'Examples', examplesHtml(w)) +
+          part('forms', 'Other forms', formsHtml(w)) +
+          nearHtml(w) +
         '</div>';
       openEl.setAttribute('aria-label', w.word + ': what it means');
       fitCard();

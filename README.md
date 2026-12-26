@@ -5,11 +5,11 @@ Difficult English words as picture cards. See a word, say what it means, tap to 
 | File | What it is |
 | --- | --- |
 | `index.html` | the whole app: styles, screens and script |
-| `words.js` | the words: a short meaning and one example each |
+| `words.js` | the words, with everything the cards show |
 | `pictures.js` | the drawing kit, and one drawing per word |
 | `sw.js` | the service worker: offline use |
 | `manifest.webmanifest`, `icon.svg`, `icons/`, `screenshots/` | installing the app |
-| `fonts/` | the two fonts, with their licences |
+| `fonts/` | the three fonts, with their licences |
 | `vercel.json` | address and cache rules, if it is hosted on Vercel |
 | `tools/` | the word checker and a local preview server |
 
@@ -31,4 +31,4 @@ How to write a word and draw its picture is in `CLAUDE.md`.
 
 ## Credits
 
-The design, app shell and drawing kit come from the author's own Learning-Cards project. Fonts: Fredoka and Nunito, both under the SIL Open Font License (see `fonts/`).
+The design, app shell and drawing kit come from the author's own Learning-Cards project. Fonts: Fredoka, Nunito and Noto Nastaliq Urdu, all under the SIL Open Font License (see `fonts/`).
