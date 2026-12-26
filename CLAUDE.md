@@ -11,7 +11,7 @@ After the tap, the card teaches the word like a good dictionary page, but **it n
 - The app is for anyone, so a card is in English only until the user picks a language from the three small, faint dots at its top right (same as Learning-Cards; keep them quiet, never a prominent button). Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
 - The languages are in `VOCAB_LANGUAGES` in `words.js`: Urdu, Hindi, Arabic, Spanish, French. A new language needs a line there and its word in `tr` for every entry.
 - No pronunciation symbols; `sayIt` is enough.
-- **Every action button is one word:** Again, Know, Install, Later, Skip, OK. Never two.
+- **Every action button is one word:** Reveal, Again, Know, Install, Later, Skip, OK. Never two.
 - Nothing pops up by itself.
 
 ## Always
