@@ -19,7 +19,7 @@ After the tap, the card teaches the word like a good dictionary page, but **it n
 
 ## Always
 
-- Never deploy, publish or push until the owner asks. Commit here.
+- Never deploy, publish or push until the owner asks. Commit here. The app is live: pushing `main` publishes it (see `README.md`).
 - The design came from the owner's Learning-Cards project. Only read that project; never change, commit or push anything there. Never bring over its name, links, analytics IDs, kids' cards, photos or recordings.
 - Analytics: only `G-99PCLQTB0Q`. The app must work without it.
 - **Home has one category tile, All words, and it opens the cards straight away**, at the card that was open last. After the last card, Home again. The owner had the other decks (practice for today, new words), the days a word came back and the Done screen removed, and did not want the word list as the first screen: it is only for finding a word, behind the small Search button. Know puts a tick beside the word in that list, Learning an arrow going round, and that is all they do.
