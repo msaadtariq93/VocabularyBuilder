@@ -1016,7 +1016,7 @@
   var ART = {
     /* a word card with an arrow going round: it is time to see these again */
     practise: function () {
-      return '<rect width="240" height="240" fill="#E4F8EC"/>' + blankCard(78, 66, 84, 108, -6, '#FFFFFF') + label(119, 142, '?', 62) +
+      return '<rect width="240" height="240" fill="#E4F8EC"/>' + blankCard(78, 66, 84, 108, -6, '#FFFFFF') + label(119, 136, 'Aa', 44) +
         fkLine('M50 150A78 78 0 0 1 150 48', 13) + fkLine('M50 150A78 78 0 0 1 150 48', 7, GREEN) + fkShape('M144 28L172 54L138 68Z', GREEN, 1, 1) +
         fkLine('M190 90A78 78 0 0 1 90 192', 13) + fkLine('M190 90A78 78 0 0 1 90 192', 7, GREEN) + fkShape('M96 212L68 186L102 172Z', GREEN, 1, 1);
     },
@@ -1031,7 +1031,7 @@
     },
     /* the same card once more */
     again: function () {
-      return '<rect width="240" height="240" fill="#FFE8E2"/>' + blankCard(92, 54, 92, 122, 10, YELLOW) + blankCard(62, 62, 92, 122, -5, '#FFFFFF') + label(107, 146, '?', 66);
+      return '<rect width="240" height="240" fill="#FFE8E2"/>' + blankCard(92, 54, 92, 122, 10, YELLOW) + blankCard(62, 62, 92, 122, -5, '#FFFFFF') + label(107, 141, 'Aa', 48);
     }
   };
   function openBook(x, y, s) {

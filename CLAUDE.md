@@ -4,15 +4,17 @@ A vocabulary app for one adult learner. `README.md` lists the files.
 
 ## The most important rule: a small learning page, in one view
 
+Before the tap, the card is a small guessing game: the picture shown large, the word, how to say it, the first example as a clue, and **Reveal on the card itself**. Never an empty card with only a word, and never the meaning.
+
 After the tap, the card teaches the word like a good dictionary page, but **it never scrolls, on any screen**. In this order: a small picture beside the word, how to say it, and the kind of word (noun, verb...); the meaning in English; when to use it; two examples; the word family; similar and opposite words.
 
 - Keep every line short and easy. If something does not fit, shorten the words; do not add "more" buttons, tabs or scrolling. On small screens the app first makes the text smaller, then leaves out the least important parts, with the family words that open a card kept to the end (`fitCard` in `index.html`).
-- The picture helps, but it is small: learning details matter more.
+- On the open card the picture helps, but it is small: learning details matter more.
 - **Word family:** one line on where the word comes from (`root`), then its forms. A form that has its own card becomes a blue button by itself (the app compares the text); a tap opens that card on top, and Back, an answer or a slide returns.
-- The app is for anyone, so a card is in English only until the user picks a language with the globe button at its top right. Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
+- The app is for anyone, so a card is in English only until the user picks a language from the three small, faint dots at its top right (same as Learning-Cards; keep them quiet, never a prominent button). Then **the word itself in that language** (one word, two at most) appears beside the English meaning, and the choice is remembered. Nothing else is ever translated: no sentences, no buttons.
 - The languages are in `VOCAB_LANGUAGES` in `words.js`: Urdu, Hindi, Arabic, Spanish, French. A new language needs a line there and its word in `tr` for every entry.
 - No pronunciation symbols; `sayIt` is enough.
-- **Every action button is one word:** Again, Know, Install, Later, Skip, OK. Never two.
+- **Every action button is one word:** Reveal, Again, Know, Install, Later, Skip, OK. Never two.
 - Nothing pops up by itself.
 
 ## Always
@@ -56,7 +58,7 @@ British English, in plain words that are easier than the word itself. **Accuracy
   meaning: 'One short sentence, at most 60 letters.',
   tr: { ur: 'ٹال مٹول کرنا', hi: '...', ar: '...', es: '...', fr: '...' },   // only the word, at most 20 letters each
   context: 'When to use it: who or what it is about, where you meet it, what it does not mean. At most 105 letters.',
-  examples: ['Matches the picture, with the word in *stars*. At most 65 letters.', 'A second one, at most 58 letters.'],
+  examples: ['Matches the picture, with the word in *stars*. Also the clue before the tap, so it hints but does not define. At most 65 letters.', 'A second one, at most 58 letters.'],
   root: 'From Latin: pro- (forward) + cras (tomorrow).',   // where it comes from, at most 70 letters
   forms: [['procrastinates', 'he, she'], ...],   // [form, label], at most three, those with a card first. Labels: plural, one, today, he, she, now, past, more, most, noun, verb, adjective, adverb, opposite, phrase, slang, place
   similar: ['delay'], opposite: ['act'],         // one or two each, or leave it out
@@ -80,7 +82,7 @@ Every word gets its own drawing in `pictures.js`: one function in `PICTURES`, na
 | Labelled diagram | a thing with parts, an abstract idea | *hierarchy* |
 
 - Use a familiar everyday situation. For an abstract word, show a person living it.
-- It is shown small (about 140 px wide on a phone), so draw one clear idea with big shapes, and no labels that must be read.
+- It is shown large before the tap and small after it (about 140 px wide on a phone), so draw one clear idea with big shapes, and no labels that must be read.
 - Simple shapes, plain fills, clean navy outlines. No SVG filters or blur.
 - People are whole-body adults with arms joined at the shoulder and simple round hands.
 - Never write the answer in the picture.

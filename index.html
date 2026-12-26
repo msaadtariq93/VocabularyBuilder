@@ -399,19 +399,26 @@
       border-radius: var(--r-xl); background: var(--c-surface); box-shadow: 0 8px 0 var(--cat-deep);
       touch-action: pan-y; user-select: none; transition: transform var(--dur-fast) var(--ease-out);
     }
-    .card.is-shut { cursor: pointer; }      /* before the tap the whole card is one big button */
+    .card.is-shut { cursor: pointer; }      /* before the tap the whole card works like the Reveal button */
     .card.is-dragging { transition: none; cursor: grabbing; }
     .card.is-dragging * { cursor: grabbing; }
     .card.is-entering { animation: card-in var(--dur-med) var(--ease-pop); }
     .card.is-entering.from-left { animation-name: card-in-left; }
     @keyframes card-in { from { opacity: 0; transform: translateX(32px) rotate(2deg); } to { opacity: 1; transform: none; } }
     @keyframes card-in-left { from { opacity: 0; transform: translateX(-32px) rotate(-2deg); } to { opacity: 1; transform: none; } }
-    /* before the tap: the word, how to say it, and the ? */
-    .card-front { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-5); padding: var(--sp-5); text-align: center; container-type: inline-size; }
+    /* before the tap, a small guessing game: the picture and one sentence are the clues, Reveal shows the answer */
+    .card-front { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-4); padding: 14px 14px 18px; text-align: center; container-type: inline-size; }
+    .front-pic { flex: 1000 1 0; min-height: 0; max-height: 75cqw; display: grid; place-items: center; container-type: size; }
+    .front-pic:empty { display: none; }
+    .front-pic .card-media { width: min(100cqw, 133.33cqh); max-width: none; border-radius: var(--r-lg); }   /* as big as fits, never cropped */
+    .front-text { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; container-type: inline-size; }
+    .front-use { margin: 0; max-width: 30em; font-size: 18px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
+    .front-use:empty { display: none; }
+    .front-text > :first-child { margin-top: auto; }     /* the words sit in the middle of the room left, Reveal at the bottom */
+    .front-text .answer-btn { flex: none; width: 100%; margin-top: auto; }
     .card-front[hidden], .card-open[hidden] { display: none; }
-    .front-word { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; font-size: 44px; font-size: clamp(30px, calc(100cqw / (var(--n) * .58)), 76px); }
-    .front-sound { display: grid; gap: var(--sp-1); }
-    .say-it { font-size: var(--fs-lg); font-weight: 800; color: var(--c-ink-soft); letter-spacing: .02em; }
+    .front-word { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; font-size: 44px; font-size: clamp(30px, calc(100cqw / (var(--n) * .58)), 64px); }
+    .front-text .say-word { font-size: 19px; min-height: 44px; }
     .say-icon {
       display: grid; place-items: center; flex: none; width: var(--round-md); height: var(--round-md); padding: 0; border: 0; border-radius: 50%;
       background: var(--cat); box-shadow: 0 4px 0 var(--cat-deep); cursor: pointer;
@@ -422,12 +429,6 @@
     .say-icon.is-sm { width: 44px; height: 44px; box-shadow: 0 3px 0 var(--cat-deep); }
     .say-icon.is-sm .od-icon { --od-icon-size: 22px; }
     .say-icon:active, .say-word:active .say-icon { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
-    .ask-mark {
-      display: grid; place-items: center; flex: none; width: 84px; height: 84px; margin-top: var(--sp-4); padding: 0; border: 0; border-radius: 50%;
-      background: var(--c-ink); color: #FFFFFF; font-family: var(--font-display); font-size: 50px; font-weight: 700; line-height: 1;
-      box-shadow: var(--sticker) var(--c-ink-shadow); cursor: pointer; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-    }
-    .ask-mark:active, .card.is-shut:active .ask-mark { transform: translateY(5px); box-shadow: 0 1px 0 var(--c-ink-shadow); }
 
     /* after the tap: a small learning page, all in one view. Nothing scrolls; fitCard() in the script makes the text smaller,
        and leaves out the least important parts, only when a screen is too small */
@@ -492,16 +493,16 @@
     .is-tiny { --t: 14px; }
     .app mark { padding: 0 5px; margin: 0 -1px; border-radius: 7px; background: #FFDD80; color: inherit; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-    /* the two answers. They keep their place while hidden, so nothing jumps */
-    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-5); transition: opacity .2s ease; }
-    .answers.is-off { visibility: hidden; opacity: 0; }
+    /* the two answers, once the card is open */
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-5); }
+    .answers.is-off { display: none; }
     .answer-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 64px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill);
       background: var(--c-surface); box-shadow: var(--sticker) rgba(14,22,64,.22); font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; cursor: pointer;
       transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
     }
     :where(.app) .answer-btn { color: var(--c-ink); }
-    .answer-btn.is-know { background: var(--c-ink); color: #FFFFFF; box-shadow: var(--sticker) var(--c-ink-shadow); }
+    .answer-btn.is-know, .answer-btn.is-reveal { background: var(--c-ink); color: #FFFFFF; box-shadow: var(--sticker) var(--c-ink-shadow); }
     .answer-btn .od-icon { --od-icon-size: 24px; }
     .answer-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(14,22,64,.3); }
     @media (max-width: 359px) { .app .native:not([lang="ur"]) { font-size: calc(var(--t) + 2px); } .answer-btn { font-size: 20px; } .answer-btn .od-icon { --od-icon-size: 20px; } }
@@ -578,22 +579,39 @@
     .install-later { background: #EEF3FC; color: var(--c-ink); }
     .install-go { background: var(--c-ink); color: #FFFFFF; }
     @media (min-width: 641px) and (min-height: 700px) { .card-open { --t: 19px; gap: 12px; padding: 20px 24px 24px; } .card-open.is-snug { --t: 16px; gap: 8px; } .card-open.is-tight { --t: 15px; } .word { font-size: clamp(20px, calc(100cqw / (var(--n) * .57)), 56px); } }
-    /* ---------- the language button, at the top right of a card, and its sheet ---------- */
-    .lang-btn { align-content: center; gap: 0; }
-    .lang-btn .od-icon { --od-icon-size: 24px; justify-self: center; }
-    .lang-code { font-family: var(--font-body); font-size: 12px; font-weight: 800; line-height: 1.1; }
-    .deck-head .round.lang-btn { width: 56px; height: 56px; }
-    .lang-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: var(--sp-4); }
-    .lang-option { display: grid; align-content: center; justify-items: center; min-height: 66px; padding: 6px 8px; border: 3px solid #D5DFF3; border-radius: var(--r-md); background: var(--c-surface); color: var(--c-ink); font-family: var(--font-body); line-height: 1.3; cursor: pointer; }
-    .lang-option strong { font-size: 19px; font-weight: 800; }
-    .lang-option span { font-size: 14px; font-weight: 700; color: var(--c-ink-soft); }
-    .lang-option strong[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", serif; font-weight: 600; line-height: 1.75; }
-    .lang-option[aria-pressed="true"] { border-color: var(--c-ink); background: #FFF3CC; }
+    /* ---------- the three dots at the top right of a card: a small menu to pick a language ---------- */
+    /* small and faint on purpose: there for those who want it, while the eye stays on the card. Same size as Home, so the title stays centred */
+    .card-more { flex: none; display: grid; place-items: center; width: var(--round-md); height: var(--round-md); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--c-ink); opacity: .5; cursor: pointer; }
+    .card-more:focus-visible, .card-more:active, .card-more[aria-expanded="true"] { opacity: 1; }
+    @media (hover: hover) { .card-more:hover { opacity: 1; } }
+    .card-menu {
+      position: fixed; inset: auto; top: var(--menu-top, 64px); right: var(--menu-right, 12px); margin: 0; padding: 0;
+      width: max-content; min-width: 184px; max-width: calc(100vw - 24px); border: 0; border-radius: var(--r-lg); overflow: hidden;
+      background: var(--c-surface); color: var(--c-ink); font-family: var(--font-body); transform-origin: calc(100% - 28px) 0;
+      box-shadow: 0 6px 0 rgba(14,22,64,.18), 0 16px 40px rgba(14,22,64,.28);
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    .card-menu[open] { animation: menu-in var(--dur-fast) var(--ease-out); }
+    @keyframes menu-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+    .card-menu::backdrop { background: rgba(14,22,64,.18); }
+    .card-menu button {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); width: 100%; height: 52px; padding: 0 var(--sp-5);
+      border: 0; background: none; color: var(--c-ink); font-family: var(--font-body); font-size: 18px; font-weight: 700; line-height: 1.4; text-align: left;
+      cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .card-menu button + button { border-top: 2px solid #EEF3FC; }
+    .card-menu button:active { background: #EEF3FC; }
+    @media (hover: hover) { .card-menu button:hover { background: #EEF3FC; } }
+    .card-menu button:focus-visible { outline: 3px solid var(--c-ink); outline-offset: -5px; border-radius: var(--r-lg); }
+    .card-menu [lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", serif; font-weight: 600; line-height: 1.75; }
+    .card-menu svg { flex: none; color: var(--c-check); visibility: hidden; }
+    .card-menu [aria-pressed="true"] svg { visibility: visible; }
+    @media (prefers-reduced-motion: reduce) { .card-menu[open] { animation: none; } }
 
     /* ---------- small phones, or a phone browser showing its bars: smaller bars, more room for the card ---------- */
     @media (orientation: portrait) and (max-height: 660px) {
       .deck-head { padding-block: var(--sp-2) 0; }
-      .deck-head .round, .deck-head .round.lang-btn { width: 48px; height: 48px; }
+      .deck-head .round, .card-more { width: 48px; height: 48px; }
       .deck-title { font-size: var(--fs-lg); }
       .progress { padding-top: var(--sp-2); }
       .deck-body { padding: var(--sp-3) var(--sp-3) var(--sp-4); }
@@ -601,6 +619,8 @@
       .answers { padding: 0 var(--sp-3) var(--sp-3); }
       .answer-btn { min-height: 50px; }
     }
+    @media (orientation: portrait) and (max-height: 660px) { .card-front { gap: 10px; padding: 10px 10px 14px; } .front-text { gap: 6px; } .front-use { font-size: 16px; line-height: 1.4; } }
+    @media (orientation: portrait) and (max-height: 520px), (orientation: landscape) and (max-height: 340px) { .front-use { display: none; } }
     /* ---------- phone turned sideways: the meaning on the left, how to use it on the right ---------- */
     @media (orientation: landscape) and (max-height: 540px) {
       .app { max-width: 900px; }
@@ -619,16 +639,17 @@
       .search input { height: 48px; } .search-clear { top: 2px; }
       .deck-head { padding-block: var(--sp-2) 0; }
       .deck-head .round { width: 44px; height: 44px; }
-      .deck-head .round.lang-btn { width: 48px; height: 48px; }
-      .lang-list { grid-template-columns: 1fr 1fr 1fr; }
+      .card-more { width: 44px; height: 44px; }
+      .card-menu[open] { display: grid; grid-template-columns: 1fr 1fr; }
+      .card-menu button:nth-child(2) { border-top: 0; }
       .deck-title { font-size: var(--fs-lg); }
       .progress { padding-top: var(--sp-1); }
       .deck-body { padding-block: var(--sp-2) 14px; }
-      .card-front { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-1) var(--sp-6); padding: var(--sp-3) var(--sp-8); align-content: center; }
-      .front-word { font-size: clamp(30px, calc(60cqw / (var(--n) * .58)), 68px); }
-      .card-front .front-sound { grid-row: 2; }
-      .card-front > .say-icon { grid-row: 1 / 3; grid-column: 2; }
-      .card-front > .ask-mark { grid-row: 1 / 3; grid-column: 3; margin: 0; }
+      .card-front { flex-direction: row; align-items: stretch; gap: var(--sp-5); padding: 12px 18px 14px 12px; }
+      .front-pic { flex: 1 1 0; max-height: none; }
+      .front-text { flex: 1 1 0; min-width: 0; gap: 8px; }
+      .front-word { font-size: clamp(28px, calc(100cqw / (var(--n) * .58)), 52px); }
+      .front-use { font-size: 16px; line-height: 1.4; }
       .card-open { flex-direction: row; gap: 18px; padding: 10px 16px; }
       .card-col { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 5px; }
       .card-col > * { flex: none; }
@@ -643,6 +664,7 @@
       .app .is-tiny .meaning { font-size: 15px; line-height: 1.25; }
       .answers { padding-block: var(--sp-1) var(--sp-3); }
       .answer-btn { min-height: 48px; }
+      @media (max-height: 370px) { .front-text { gap: 5px; } .front-word { font-size: clamp(26px, calc(100cqw / (var(--n) * .58)), 38px); } .is-least .card-col { gap: 2px; } .app .is-least .native[lang="ur"] { font-size: 19px; line-height: 1.6; } }
       /* sideways Done: no big tick (the words say it), smaller tiles, so it all fits */
       .done-body { flex-flow: row wrap; justify-content: center; align-content: safe center; gap: var(--sp-3) var(--sp-4); padding-block: var(--sp-3); }
       .done-body > :first-child, .done-body > :last-child { margin-block: 0; }
@@ -811,7 +833,9 @@
                   <span class="ico" id="deck-back-home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span><span class="ico" id="deck-back-list" hidden><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
                 </button>
                 <h1 class="deck-title od-fill" id="deck-title" tabindex="-1"></h1>
-                <button type="button" class="round od-fixed lang-btn" id="deck-lang"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18c-5 -5 -5 -13 0 -18z"/></svg><span class="lang-code" id="lang-code" aria-hidden="true"></span></button>
+                <button type="button" class="card-more" id="deck-lang" aria-haspopup="dialog" aria-expanded="false" aria-controls="lang-sheet">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+                </button>
                 <p class="visually-hidden" id="deck-count" aria-live="polite"></p>   <!-- the progress bar shows this on screen -->
               </div>
               <ol class="progress" id="deck-dots" aria-hidden="true"></ol>
@@ -820,12 +844,13 @@
             <div class="deck-body">
               <article class="card is-shut" id="card" aria-roledescription="word card">
                 <div class="card-front" id="card-front">
-                  <h2 class="front-word" id="front-word" lang="en-GB"></h2>
-                  <div class="front-sound">
-                    <p class="say-it" id="front-say-it"></p>
+                  <div class="front-pic" id="front-pic"></div>
+                  <div class="front-text">
+                    <h2 class="front-word" id="front-word" lang="en-GB"></h2>
+                    <button type="button" class="say-word" id="front-say" aria-label="Hear the word"><span class="say-icon is-mini" id="front-icon" aria-hidden="true"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span id="front-say-it"></span></button>
+                    <p class="front-use" id="front-use" lang="en-GB"></p>
+                    <button type="button" class="answer-btn is-reveal" id="reveal-btn">Reveal</button>
                   </div>
-                  <button type="button" class="say-icon" id="front-say" aria-label="Hear the word"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-                  <button type="button" class="ask-mark" id="ask-btn" aria-label="Show the meaning">?</button>
                 </div>
                 <div class="card-open" id="card-open" tabindex="0" role="region" hidden></div>
 
@@ -861,11 +886,8 @@
           </section>
         </div>
 
-        <!-- The language sheet: opened from the button at the top right of a card, never by itself -->
-        <dialog class="sheet" id="lang-sheet" aria-labelledby="lang-title">
-          <h2 class="install-title" id="lang-title" tabindex="-1" autofocus>Show meaning in</h2>
-          <div class="lang-list" id="lang-list"></div>
-        </dialog>
+        <!-- The language menu: opened from the three dots at the top right of a card, never by itself -->
+        <dialog class="card-menu" id="lang-sheet" aria-label="Show the meaning in"></dialog>
         <!-- Install popup: opened from Home or the Done screen, only while the app is not installed -->
         <dialog class="sheet" id="install-sheet" aria-labelledby="install-title" aria-describedby="install-text">
           <img src="icons/icon-192.png" width="72" height="72" alt="" />
@@ -897,7 +919,7 @@
     'use strict';
 
     /* ================= The words ================= */
-    var LANGS = [{ id: 'en', name: 'only', own: 'English' }].concat(window.VOCAB_LANGUAGES || []);
+    var LANGS = [{ id: 'en', name: 'English only', own: 'English' }].concat(window.VOCAB_LANGUAGES || []);
     var byId = {}, byWord = {};     /* byWord: by the word in small letters, so a card can link to the others in its family */
     var WORDS = (window.VOCAB_WORDS || []).filter(function (w) {
       if (!w || !w.id || !w.word || byId[w.id]) return false;
@@ -968,7 +990,7 @@
     var dotsEl = $('deck-dots');
     var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
     var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
-    var SOUND = $('front-say').innerHTML;
+    var SOUND = $('front-icon').innerHTML;
     $('home-title').textContent = APP_NAME;
 
     /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Again" this round;
@@ -996,7 +1018,7 @@
       }
     }
     /* ================= The user's own language =================
-       A card is in English. The button at its top right adds the word in one other language, and the choice is remembered. */
+       A card is in English. The faint dots at its top right add the word in one other language, and the choice is remembered. */
     var langId = store.get('vb.lang', 'en');
     function lang() { return LANGS.filter(function (l) { return l.id === langId; })[0] || LANGS[0]; }
     function nativeHtml(w) {
@@ -1005,19 +1027,23 @@
     }
     function renderLang() {
       var l = lang();
-      $('lang-code').textContent = l.id.toUpperCase();
-      $('deck-lang').setAttribute('aria-label', 'Meaning in: ' + (l.id === 'en' ? 'English only' : l.name) + '. Change language');
-      $('lang-list').innerHTML = LANGS.map(function (o) {
-        return '<button type="button" class="lang-option" data-lang="' + o.id + '" aria-pressed="' + (o.id === l.id) + '"><strong lang="' + o.id + '">' + esc(o.own) + '</strong><span>' + esc(o.name) + '</span></button>';
+      $('deck-lang').setAttribute('aria-label', 'Meaning in: ' + l.name + '. Change language');
+      langSheet.innerHTML = LANGS.map(function (o) {
+        return '<button type="button" data-lang="' + o.id + '" aria-label="' + esc(o.name) + '" aria-pressed="' + (o.id === l.id) + '"><span lang="' + o.id + '">' + esc(o.own) + '</span>' +
+          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
       }).join('');
     }
-    function closeLang() { if (langSheet.hasAttribute('open')) { langSheet.close ? langSheet.close() : langSheet.removeAttribute('open'); } }
+    function closeLang() { $('deck-lang').setAttribute('aria-expanded', 'false'); if (langSheet.hasAttribute('open')) { langSheet.close ? langSheet.close() : langSheet.removeAttribute('open'); } }
     $('deck-lang').addEventListener('click', function () {
       if (dialogOpen()) return;
       stopSpeech();
+      var at = this.getBoundingClientRect();
+      langSheet.style.setProperty('--menu-top', Math.round(at.bottom + 2) + 'px');
+      langSheet.style.setProperty('--menu-right', Math.max(12, Math.round(rootEl.clientWidth - at.right)) + 'px');
+      this.setAttribute('aria-expanded', 'true');
       langSheet.showModal ? langSheet.showModal() : langSheet.setAttribute('open', '');
     });
-    $('lang-list').addEventListener('click', function (e) {
+    langSheet.addEventListener('click', function (e) {
       var b = e.target.closest('[data-lang]');
       if (!b) return;
       langId = b.getAttribute('data-lang');
@@ -1028,6 +1054,7 @@
       closeLang();
     });
     langSheet.addEventListener('click', function (e) { if (e.target === langSheet) closeLang(); });
+    langSheet.addEventListener('close', closeLang);   /* the Escape key too */
 
     /* ================= Screens ================= */
     var current = 'home';
@@ -1190,7 +1217,9 @@
       /* the size follows the longest part, so a long word still fits on one line */
       $('front-word').style.setProperty('--n', longest(w.word));
       $('front-say-it').textContent = w.sayIt || '';
-      $('front-say').hidden = !canSpeak;
+      $('front-icon').hidden = !canSpeak;
+      $('front-pic').innerHTML = pictureHtml(w);
+      $('front-use').innerHTML = w.examples && w.examples[0] ? marked(w.examples[0]) : '';
       $('deck-count').textContent = state.trail.length ? w.word + ', from the family of ' + under().word : 'Card ' + (state.i + 1) + ' of ' + total;
       if (state.trail.length) { /* the progress bar is hidden, and stays as it was for the deck underneath */ }
       else if (total > 20) dotsEl.firstChild.style.setProperty('--done', (state.i + 1) / total * 100 + '%');
@@ -1215,9 +1244,10 @@
     function longest(word) { return word.split(/[\s-]/).reduce(function (n, p) { return Math.max(n, p.length); }, 5); }
     function part(name, title, inner) { return inner ? '<section class="part part-' + name + '"><h3>' + title + '</h3>' + inner + '</section>' : ''; }
     function list(a) { return a && a.length ? a : null; }
+    function marked(x) { return esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>'); }
     function examplesHtml(w) {
       return list(w.examples) && '<ul class="examples" lang="en-GB">' + w.examples.map(function (x) {
-        return '<li><p>' + esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>') + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</li>';
+        return '<li><p>' + marked(x) + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</li>';
       }).join('') + '</ul>';
     }
     /* the word family: where the word comes from, then its other forms. A form that has its own card is a button that opens it */
@@ -1267,6 +1297,7 @@
       fitCard();
     }
 
+    var revealedAt = 0;
     /* again: back on a card that was open already, so it is not counted or read out a second time */
     function reveal(again) {
       if (state.revealed) return;
@@ -1274,9 +1305,11 @@
       if (!again) track('card_reveal', { word: currentWord().id, deck: state.deck.id });
       cardEl.classList.remove('is-shut', 'is-entering', 'from-left');
       front.hidden = true;
+      $('front-pic').innerHTML = '';                /* one copy of the drawing at a time: its parts have ids */
       openEl.hidden = false;
+      answers.classList.remove('is-off');           /* before fillCard, which measures the room left for the card */
       fillCard();
-      answers.classList.remove('is-off');
+      revealedAt = Date.now();
       openEl.classList.remove('is-flipping');
       void openEl.offsetWidth;
       openEl.classList.add('is-flipping');
@@ -1299,8 +1332,10 @@
       track('card_answer', { word: id, setting_value: knows ? 'know' : 'still' });
       go(1);
     }
-    $('know-btn').addEventListener('click', function () { answer(true); });
-    $('still-btn').addEventListener('click', function () { answer(false); });
+    /* the answers appear near where Reveal was, so the second tap of a double tap must not count as an answer (detail is 0 for the keyboard) */
+    function tooSoon(e) { return e.detail && Date.now() - revealedAt < 350; }
+    $('know-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(true); });
+    $('still-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(false); });
 
     /* Speech: British English to match the card spellings (trousers, pyjamas, mittens).
        Uses an en-GB voice when the device has one, otherwise any English voice. */
@@ -1435,7 +1470,7 @@
         else if (current !== s) replaceEntry(current);
         return;
       }
-      if (langSheet.hasAttribute('open')) { closeLang(); pushEntry(current); return; }   /* Back only closes the sheet */
+      if (langSheet.hasAttribute('open')) { closeLang(); pushEntry(current); return; }   /* Back only closes the menu */
       if (installSheet.hasAttribute('open')) closeInstall('back');
       if (s === 'deck' && current === 'deck') {      /* between a card and a word of its family */
         var extra = state.trail.length - Math.max(0, depth - state.depth);
@@ -1519,7 +1554,7 @@
     /* ================= Coach marks =================
        A first-time guided tour on the real screen. Each step lights up the real control, shows a hand doing the gesture,
        and waits for the real action before moving on:
-         1  first card: remember the meaning, then tap the ?  (waits for the card to open)
+         1  first card: guess the meaning, then tap Reveal  (waits for the card to open)
          2  the two answers: tap one                          (waits for the next card)
          3  slide the card: left for next, right for back      (shows it by moving the card; any tap, slide or answer ends it)
        Step 3 is shown once: seeing it marks the tour done (vb.howto), as do Skip and finishing a deck, and it never
@@ -1589,13 +1624,13 @@
       var isShort = document.documentElement.clientHeight < 480;
       coachStill();
       $('coach-skip').textContent = s === 3 ? 'OK' : 'Skip';
-      $('coach-text').textContent = s === 1 ? 'Try to remember the meaning, then tap the ? to check'
+      $('coach-text').textContent = s === 1 ? 'Guess the meaning, then tap \u201cReveal\u201d'
                                   : s === 2 ? 'Tap \u201cAgain\u201d to practise it more, or \u201cKnow\u201d if you know it'
                                   : (isShort ? 'Slide the card left or right' : 'Slide to move between cards: left for next, right to go back');
       coachTip.className = 'coach-tip' + (isShort ? ' is-compact' : '');
-      /* step 1 lights up the ?; step 2 points at the two answers; step 3 lights up the whole card */
+      /* step 1 lights up Reveal; step 2 points at the two answers; step 3 lights up the whole card */
       var els, point, round = s === 1;
-      if (s === 1) { point = $('ask-btn'); els = [point]; }
+      if (s === 1) { point = $('reveal-btn'); els = [point]; }
       else if (s === 2) { point = $('know-btn'); els = [answers]; }
       else { point = cardEl; els = [cardEl]; }
       var pr = point.getBoundingClientRect();
