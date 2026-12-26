@@ -2,6 +2,10 @@
 
 A vocabulary app for one adult learner. `README.md` lists the files.
 
+## The most important rule: keep it simple
+
+The owner wants the simplest possible screens and content that is easy to learn. **The open card shows only a picture, the word, a short meaning and one example, and it never scrolls, on any screen.** Do not add sections, tabs, "more" buttons or extra text to it. If something does not fit, shorten the words.
+
 ## Always
 
 - Never deploy, publish or push until the owner asks. Commit here.
@@ -17,7 +21,7 @@ A vocabulary app for one adult learner. `README.md` lists the files.
 A message that is only words or phrases means "add these". Do not ask for confirmation.
 
 1. Fix obvious spelling mistakes and say so. If a word is already in the app, say so and do not add it twice.
-2. If the sentence where the word was found is included, use that meaning. Otherwise use the most common one. If a second meaning is also common, add it in one short line (`also`).
+2. If the sentence where the word was found is included, use that meaning. Otherwise use the most common one.
 3. Check the facts, write the card in English and Urdu, and draw the picture. The whole message gets one new batch number.
 4. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap, in English and Urdu.
 5. Reply with a short list: each word, its meaning in one line, and anything you are unsure of. Commit.
@@ -39,23 +43,17 @@ British English, in plain words that are easier than the word itself. **Accuracy
   typeNote: 'past of “shy”',           // only when the headword is not the basic form
   ipa: '/prəˈkræstɪneɪt/', sayIt: 'pruh-KRAS-ti-nayt',
   added: '2026-01-31', batch: 1,
-  meaning: 'One short sentence.',
-  also: 'A second common meaning, in one short line.',        // optional
-  forms: [['Today I', 'procrastinate'], ...],                 // [label, form]
-  formsNote: 'One line about the forms.',                     // optional
-  family: [{ word: 'procrastination', type: 'noun', meaning: '...', plural: null }],   // nouns: plural, or null for none
-  examples: ['Three everyday sentences with the word in *stars*.', '...', '...'],
-  similar: [], opposite: [], usedWith: [],
-  remember: 'Origin or memory trick.', watchOut: 'A common mistake.',
+  meaning: 'One short sentence, at most 60 letters.',
+  examples: ['One everyday sentence with the word in *stars*, at most 65 letters.'],   // it should match the picture
+  forms: [['Today I', 'procrastinate'], ...],                 // [label, form]: only for the search, not shown
   alt: 'What the picture shows, without the word itself.',
-  tr: { ur: { meaning, also, typeNote, formsNote, family: { procrastination: '...' }, examples: [3], remember, watchOut } }
+  tr: { ur: { meaning: 'The same meaning in Urdu, at most 60 letters.' } }
 }
 ```
 
-- **Forms.** Verb: present, he/she, past, past participle, -ing (take care with irregular verbs). Noun: singular and plural, or say it has no plural. Adjective and adverb: the more/most forms, if people really use them. Phrase or idiom: no table, unless part of it changes. Copy the labels from words already in the app.
-- **Missing parts.** An empty section is left out of the card, so leave a field out rather than fill it with something weak.
-- **Urdu.** Every English explanation that is filled in needs its Urdu in `tr.ur`; the checker looks for it. Write natural, everyday Urdu, not word for word. The similar, opposite and "often used with" words stay in English. English inside an Urdu sentence is kept left to right by the app.
-- **First view.** Keep `meaning` short in both languages: picture, word and meaning must fit a phone without scrolling.
+- **Forms.** They let the search find *shied* from "shy". Verb: present, he/she, past, past participle, -ing (take care with irregular verbs). Noun: singular and plural. Adjective and adverb: the more/most forms, if people really use them. Copy the labels from words already in the app.
+- **Urdu.** Write natural, everyday Urdu, not word for word.
+- The first three words also have a word family, similar words, notes and more examples, from an earlier and fuller card. They are kept in `words.js` but not shown. New words do not need them.
 
 ## Pictures
 
@@ -81,4 +79,4 @@ Helpers: `fkPerson(x, groundY, look)` draws a person and `who('sara', { mouth: '
 
 ## When the app itself changes
 
-Check a phone (375 x 812), a phone sideways (812 x 375) and a tablet (768 x 1024), in both languages: nothing cut off, and the picture and meaning in the first view. Walk through Home, a card, the tap, scrolling, sliding, both answers, Done, Back and search. After one visit, the app must open and show every word with the server off. No console errors.
+Check a phone (375 x 812), a phone sideways (812 x 375) and a tablet (768 x 1024), in both languages: nothing cut off, and the whole open card visible with no scrolling. Check a small phone (360 x 560) too. Walk through Home, a card, the tap, sliding, both answers, Done, Back and search. After one visit, the app must open and show every word with the server off. No console errors.

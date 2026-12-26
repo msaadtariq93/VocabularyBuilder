@@ -1,5 +1,6 @@
 // Checks words.js and pictures.js:  node tools/check-words.js     Run it after every change to the words.
-// Problems (exit code 1): missing or wrong fields, repeated words, words with no drawing, missing translations.
+// Problems (exit code 1): missing or wrong fields, repeated words, words with no drawing, missing translations,
+// and text too long for the card, which never scrolls.
 'use strict';
 require('../words.js');
 require('../pictures.js');
@@ -20,7 +21,9 @@ words.forEach((w, n) => {
   if (ids.has(w.id)) bad('the id is used twice'); ids.set(w.id, name);
   const low = String(w.word).toLowerCase(); if (names.has(low)) bad('the word is in the app twice'); names.set(low, name);
 
-  if (!Array.isArray(w.examples) || w.examples.length !== 3) bad('needs three examples');
+  if (!Array.isArray(w.examples) || !w.examples.length) bad('needs an example');
+  const long = (v, most, what) => { if (text(v) && v.replace(/\*/g, '').length > most) bad(what + ' is too long for the card: ' + v.replace(/\*/g, '').length + ' letters, at most ' + most); };
+  long(w.meaning, 60, 'the meaning'); long((w.examples || [])[0], 65, 'the first example');
   (w.examples || []).forEach((x, k) => { if (!/\*[^*]+\*/.test(x)) bad('example ' + (k + 1) + ' does not mark the word with *stars*'); });
   if (!['phrase', 'idiom'].includes(w.type) && !(w.forms || []).length) bad('no forms');
   (w.forms || []).forEach(f => { if (!Array.isArray(f) || f.length !== 2 || !f.every(text)) bad('a form should be [label, form]'); });
@@ -34,9 +37,8 @@ words.forEach((w, n) => {
   languages.forEach(l => {
     const t = (w.tr || {})[l.id], no = m => bad(l.name + ': no ' + m);
     if (!t) return no('translation at all');
-    ['meaning', 'also', 'typeNote', 'formsNote', 'remember', 'watchOut'].forEach(f => { if (text(w[f]) && !text(t[f])) no(f); });
-    if ((t.examples || []).filter(text).length !== (w.examples || []).length) no('match for every example');
-    (w.family || []).forEach(f => { if (!text((t.family || {})[f.word])) no('family meaning for ' + f.word); });
+    if (!text(t.meaning)) no('meaning');
+    long(t.meaning, 60, 'the ' + l.name + ' meaning');
     Object.keys(t.family || {}).forEach(k => { if (!(w.family || []).some(f => f.word === k)) bad(l.name + ': family has "' + k + '", which is not in the word family'); });
   });
 

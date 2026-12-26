@@ -1,5 +1,7 @@
 /* The words. One entry per word; add new ones at the end with the next batch number.
    The shape of an entry, and the rules for writing one, are in CLAUDE.md. After any change: node tools/check-words.js
+   The card shows only: word, ipa, sayIt, type, typeNote, meaning (English and `tr`) and the FIRST example. It never scrolls, so keep
+   those short. The search also looks in forms and family. The rest is kept here but not shown.
    In examples, *stars* mark the word to highlight. `tr` holds the explanations in each native language. */
 (function () {
   'use strict';
@@ -17,7 +19,7 @@
       id: 'satire', word: 'satire', type: 'noun',
       ipa: '/ˈsætaɪə/', sayIt: 'SAT-eye-uh',
       added: '2026-12-26', batch: 1,
-      meaning: 'Humour that makes fun of powerful people or foolish ideas, to show what is wrong with them.',
+      meaning: 'Using humour to show what is wrong with people or ideas.',
       also: 'A book, play, show or cartoon that does this.',
       forms: [['One', 'satire'], ['More than one', 'satires']],
       formsNote: 'It usually has no plural when it means this kind of humour in general.',
@@ -39,7 +41,7 @@
       alt: 'A king tells people to save water. In the newspaper, a cartoon shows him in an overflowing bath, and the reader is laughing.',
       tr: {
         ur: {
-          meaning: 'طنز: ایسا مزاح جو طاقتور لوگوں یا غلط سوچ کا مذاق اڑا کر اُن کی خرابی دکھائے۔',
+          meaning: 'طنز: مزاح کے ذریعے لوگوں یا خیالات کی خرابی دکھانا۔',
           also: 'ایسی کتاب، ڈراما، پروگرام یا کارٹون جس میں یہ طنز ہو۔',
           formsNote: 'جب عام طور پر اس قسم کے مزاح کی بات ہو تو اس کی جمع عموماً استعمال نہیں ہوتی۔',
           family: {
@@ -62,7 +64,7 @@
       id: 'shied', word: 'shied', type: 'verb', typeNote: 'past of “shy”',
       ipa: '/ʃaɪd/', sayIt: 'SHIDE',
       added: '2026-12-26', batch: 1,
-      meaning: 'Moved back from something, or kept away from it, because of fear or nerves.',
+      meaning: 'Moved back or kept away from something, out of fear.',
       also: 'Of a horse: jumped aside suddenly in fright.',
       forms: [['Today I', 'shy'], ['He or she', 'shies'], ['Yesterday I', 'shied'], ['I have', 'shied'], ['I am', 'shying']],
       family: [
@@ -83,7 +85,7 @@
       tr: {
         ur: {
           typeNote: '“shy” کا ماضی',
-          meaning: 'ڈر یا گھبراہٹ کی وجہ سے کسی چیز سے پیچھے ہٹا، یا اُس سے کترایا۔',
+          meaning: 'ڈر کی وجہ سے کسی چیز سے پیچھے ہٹا یا کترایا۔',
           also: 'گھوڑے کے لیے: ڈر کر اچانک بدک گیا۔',
           family: {
             shy: 'شرمیلا، لوگوں سے ملنے یا بات کرنے میں جھجکنے والا',
@@ -104,7 +106,7 @@
       id: 'stocky', word: 'stocky', type: 'adjective',
       ipa: '/ˈstɒki/', sayIt: 'STOK-ee',
       added: '2026-12-26', batch: 1,
-      meaning: 'Short, with a broad, solid and strong body.',
+      meaning: 'Short, with a broad, strong body.',
       also: null,
       forms: [['Basic form', 'stocky'], ['Comparing two', 'stockier'], ['Comparing them all', 'stockiest']],
       family: [
@@ -123,7 +125,7 @@
       alt: 'A tall, thin man stands beside a short man with broad shoulders and thick arms.',
       tr: {
         ur: {
-          meaning: 'چھوٹے قد کا، مگر چوڑے، گٹھے ہوئے اور مضبوط جسم والا۔',
+          meaning: 'چھوٹے قد کا، مگر چوڑے اور مضبوط جسم والا۔',
           family: {
             stockiness: 'جسم کا چھوٹا اور گٹھا ہوا ہونا',
             stockily: 'گٹھے ہوئے انداز میں، جیسے “stockily built” یعنی گٹھے ہوئے جسم والا'
