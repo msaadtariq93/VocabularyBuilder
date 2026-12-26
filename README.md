@@ -20,6 +20,11 @@ How to write a word and draw its picture is in `CLAUDE.md`.
     node tools/serve.js          then open http://localhost:8790/vocabularybuilder/
     node tools/check-words.js    after every change to the words or drawings
 
+## Publishing
+
+Pushing `main` to GitHub puts it live at `https://www.msaadtariq.com/vocabularybuilder/` within about a minute, so push only when the owner asks.
+Vercel project `vocabularybuilder` serves it, and the rewrites in `vercel.json` of the owner's `myprofile` repository connect the address.
+
 ## Good to know
 
 - **Address.** Its home is `msaadtariq.com/vocabularybuilder/`. Every path is relative, so any other folder works too. The host should send the address without the last slash to the one with it. The app copes if it does not, but the browser console then shows a few failed early requests.

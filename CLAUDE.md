@@ -18,7 +18,7 @@ After the tap, the card teaches the word like a good dictionary page, but **it n
 
 ## Always
 
-- Never deploy, publish or push until the owner asks. Commit here.
+- Never deploy, publish or push until the owner asks. Commit here. The app is live: pushing `main` publishes it (see `README.md`).
 - The design came from the owner's Learning-Cards project. Only read that project; never change, commit or push anything there. Never bring over its name, links, analytics IDs, kids' cards, photos or recordings.
 - Analytics: only `G-99PCLQTB0Q`. The app must work without it.
 - One category for now: no themes on Home, in `words.js` or in the checker. Categories come later.
