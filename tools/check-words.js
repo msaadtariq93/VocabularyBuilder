@@ -6,7 +6,7 @@ require('../words.js');
 require('../pictures.js');
 const words = globalThis.VOCAB_WORDS, languages = globalThis.VOCAB_LANGUAGES, pictures = globalThis.PICTURES;
 const problems = [], TYPES = ['noun', 'verb', 'adjective', 'adverb', 'phrase', 'idiom', 'phrasal verb'],
-  KNOWN = ['id', 'word', 'type', 'typeNote', 'sayIt', 'added', 'batch', 'meaning', 'tr', 'context', 'examples', 'root', 'forms', 'similar', 'opposite', 'find', 'alt'];
+  KNOWN = ['id', 'family', 'word', 'type', 'typeNote', 'sayIt', 'added', 'batch', 'meaning', 'tr', 'context', 'examples', 'root', 'forms', 'similar', 'opposite', 'find', 'alt'];
 const text = v => typeof v === 'string' && v.trim() !== '';
 const ARABIC = /^[\u0600-\u06ff\s]+$/, SCRIPTS = { ur: ARABIC, ar: ARABIC, hi: /^[\u0900-\u097f\s]+$/, es: /^[a-záéíóúüñ\s]+$/i, fr: /^[a-zàâäçéèêëîïôöùûüœ’'\s-]+$/i };
 const ids = new Map(), names = new Map(), svgIds = new Set();
@@ -20,6 +20,8 @@ words.forEach((w, n) => {
   if (text(w.type) && !TYPES.includes(w.type)) bad('unknown type "' + w.type + '"');
   if (text(w.added) && !/^\d{4}-\d\d-\d\d$/.test(w.added)) bad('added should be a date like 2026-01-31');
   if (!Number.isInteger(w.batch) || w.batch < 1) bad('no batch number');
+  if (w.family != null && w.family !== true) bad('family should be true, or left out');
+  if (w.family && !words.some(m => !m.family && (m.forms || []).some(f => String(f[0]).toLowerCase() === String(w.word).toLowerCase()))) bad('a family word, but no main word has it in its forms, so nobody can open it');
   if (ids.has(w.id)) bad('the id is used twice'); ids.set(w.id, name);
   const low = String(w.word).toLowerCase(); if (names.has(low)) bad('the word is in the app twice'); names.set(low, name);
   long(w.meaning, 60, 'the meaning'); long(w.context, 105, 'the context'); long(w.root, 70, 'the root');
@@ -47,6 +49,6 @@ words.forEach((w, n) => {
 });
 Object.keys(pictures).forEach(k => { if (!ids.has(k)) problems.push(k + ': a drawing with no word'); });
 
-console.log(words.length + ' words, ' + new Set(words.map(w => w.batch)).size + ' batch(es), ' + Object.keys(pictures).length + ' drawings');
+console.log(words.filter(w => !w.family).length + ' words, ' + words.filter(w => w.family).length + ' family words, ' + new Set(words.map(w => w.batch)).size + ' batch(es), ' + Object.keys(pictures).length + ' drawings');
 if (problems.length) { console.log(problems.length + ' problem(s):\n  ' + problems.join('\n  ')); process.exitCode = 1; }
 else console.log('All good.');

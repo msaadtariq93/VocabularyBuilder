@@ -34,7 +34,7 @@ A message that is only words or phrases means "add these". Do not ask for confir
 
 1. Fix obvious spelling mistakes and say so. If a word is already in the app, say so and do not add it twice.
 2. If the sentence where the word was found is included, use that meaning. Otherwise use the most common one.
-3. If the word is built from another English word people still use (*debunk* from *bunk*, *hurls* from *hurl*), add a card for that main word too, and put each in the other's `forms`, so they open each other. If the root is only Latin, French or old English, the `root` line is enough.
+3. If the word is built from another English word people still use (*debunk* from *bunk*, *hurls* from *hurl*), add a card for that main word too, with `family: true`, and put each in the other's `forms`, so they open each other. **The cards and the list hold only the words the owner sent.** A family word appears only when somebody digs deeper and taps it on a card. If the owner later sends a family word, just take `family: true` off it. If the root is only Latin, French or old English, the `root` line is enough.
 4. Check the facts, write the card, and draw the picture. The whole message gets one new batch number.
 5. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap, and with each language chosen.
 6. Reply with a short list: each word, its meaning in one line, and anything you are unsure of. Commit.
@@ -52,7 +52,8 @@ British English, in plain words that are easier than the word itself. **Accuracy
 
 ```js
 {
-  id: 'procrastinate', word: 'procrastinate', type: 'verb',   // noun, verb, adjective, adverb, phrase, idiom, phrasal verb
+  id: 'procrastinate', word: 'procrastinate', type: 'verb',   // family: true after the id, for a main word the owner did not send
+  // type: noun, verb, adjective, adverb, phrase, idiom, phrasal verb
   typeNote: 'past of “shy”',           // only when the word is not the basic form, is slang or informal, or has a second spelling
   sayIt: 'pruh-KRAS-ti-nayt',
   added: '2026-01-31', batch: 1,

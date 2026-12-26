@@ -841,10 +841,11 @@
     /* ================= The words ================= */
     var LANGS = [{ id: 'en', name: 'English only', own: 'English' }].concat(window.VOCAB_LANGUAGES || []);
     var byId = {}, byWord = {};     /* byWord: by the word in small letters, so a card can link to the others in its family */
+    /* the owner's own words. A family word (family: true) is left out of the cards and the list: only a tap on a card of its family opens it */
     var WORDS = (window.VOCAB_WORDS || []).filter(function (w) {
       if (!w || !w.id || !w.word || byId[w.id]) return false;
       byId[w.id] = byWord[w.word.toLowerCase()] = w;
-      return true;
+      return !w.family;
     }).sort(function (a, b) { return a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }); });
     /* ================= Storage (falls back to memory) =================
        vb.progress  { word id: { last } }: your last answer, 'know' or 'practise' (older visits saved 'still' for practise)
@@ -1086,7 +1087,7 @@
     function renderCard(direction) {
       var w = currentWord(), total = state.words.length;
       stopSpeech();
-      if (!state.trail.length && state.parent === 'home') store.set('vb.at', w.id);
+      if (!state.trail.length && state.parent === 'home' && !w.family) store.set('vb.at', w.id);
       state.revealed = false;
       cardEl.classList.add('is-shut');
       front.hidden = false;
@@ -1715,7 +1716,7 @@
       address.searchParams.delete('open');
       address.searchParams.delete('word');
       try { history.replaceState(null, '', address.pathname + address.search); } catch (e) {}
-      if (word) openDeck(WORDS, WORDS.indexOf(word), 'home', true);
+      if (word) openDeck(word.family ? [word] : WORDS, WORDS.indexOf(word), 'home', true);
     })();
 
     /* Offline support. Registered after load so it never slows the first screen.

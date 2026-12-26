@@ -2,6 +2,7 @@
    Everything here is on the card, except `find` (more words the search should match) and `alt` (the picture in words, for screen
    readers). `tr` is the word itself in other languages; the one
    the user picks is shown beside the English meaning. The card never scrolls, so keep every line short. In an example, *stars* mark the word.
+   `family: true` is a main word that was not on the owner’s list: it has a card, but only a tap on a card of its family opens it.
    After any change: node tools/check-words.js */
 (function () {
   'use strict';
@@ -57,7 +58,7 @@
       alt: 'A tall, thin man stands beside a short man with broad shoulders and thick arms.'
     },
     {
-      id: 'shy', word: 'shy', type: 'adjective', sayIt: 'SHY',
+      id: 'shy', family: true, word: 'shy', type: 'adjective', sayIt: 'SHY',
       added: '2026-12-26', batch: 2,
       meaning: 'Nervous with other people, above all with new ones.',
       tr: { ur: 'شرمیلا', hi: 'शर्मीला', ar: 'خجول', es: 'tímido', fr: 'timide' },
@@ -81,7 +82,7 @@
       alt: 'A builder is tied up in long red tape beside a wall that is only half built.'
     },
     {
-      id: 'hamstring', word: 'hamstring', type: 'noun', sayIt: 'HAM-string',
+      id: 'hamstring', family: true, word: 'hamstring', type: 'noun', sayIt: 'HAM-string',
       added: '2026-12-26', batch: 2,
       meaning: 'A muscle or cord at the back of the leg, above the knee.',
       tr: { ur: 'ران کی پچھلی نس', hi: 'घुटने के पीछे की नस', ar: 'وتر المأبض', es: 'tendón de la corva', fr: 'tendon du jarret' },
@@ -117,7 +118,7 @@
       alt: 'A cross woman covers her ears. On the other side of the wall a man plays the drums.'
     },
     {
-      id: 'vex', word: 'vex', type: 'verb', sayIt: 'VEKS',
+      id: 'vex', family: true, word: 'vex', type: 'verb', sayIt: 'VEKS',
       added: '2026-12-26', batch: 2,
       meaning: 'To annoy or worry somebody.',
       tr: { ur: 'تنگ کرنا', hi: 'परेशान करना', ar: 'أزعج', es: 'molestar', fr: 'contrarier' },
@@ -141,7 +142,7 @@
       alt: 'A man reads a book on a sofa and does not notice that he is sitting on a hat. Its owner is shocked.'
     },
     {
-      id: 'inadvertent', word: 'inadvertent', type: 'adjective', sayIt: 'in-ud-VER-tunt',
+      id: 'inadvertent', family: true, word: 'inadvertent', type: 'adjective', sayIt: 'in-ud-VER-tunt',
       added: '2026-12-26', batch: 2,
       meaning: 'Done by accident, not on purpose.',
       tr: { ur: 'نادانستہ', hi: 'अनजाने में हुआ', ar: 'غير مقصود', es: 'involuntario', fr: 'involontaire' },
@@ -177,7 +178,7 @@
       alt: 'At night, two frightened people look up and point at a great red comet above their village.'
     },
     {
-      id: 'portend', word: 'portend', type: 'verb', sayIt: 'por-TEND',
+      id: 'portend', family: true, word: 'portend', type: 'verb', sayIt: 'por-TEND',
       added: '2026-12-26', batch: 2,
       meaning: 'To be a sign that something bad is going to happen.',
       tr: { ur: 'پیش خیمہ ہونا', hi: 'पूर्वसूचना देना', ar: 'أنذر', es: 'presagiar', fr: 'présager' },
@@ -201,7 +202,7 @@
       alt: 'A nervous man in a suit holds a big bunch of flowers and looks at his watch, long before his date.'
     },
     {
-      id: 'nonchalant', word: 'nonchalant', type: 'adjective', sayIt: 'NON-shuh-lunt',
+      id: 'nonchalant', family: true, word: 'nonchalant', type: 'adjective', sayIt: 'NON-shuh-lunt',
       added: '2026-12-26', batch: 2,
       meaning: 'Calm and relaxed, as if you do not care or worry.',
       tr: { ur: 'بے پروا', hi: 'बेपरवाह', ar: 'لا مبالٍ', es: 'despreocupado', fr: 'nonchalant' },
@@ -285,7 +286,7 @@
       alt: 'A sly man in a dark hat stands by a big bridge marked “For sale” and takes money from a happy tourist.'
     },
     {
-      id: 'swindle', word: 'swindle', type: 'verb', sayIt: 'SWIN-dul',
+      id: 'swindle', family: true, word: 'swindle', type: 'verb', sayIt: 'SWIN-dul',
       added: '2026-12-26', batch: 2,
       meaning: 'To cheat somebody to get their money.',
       tr: { ur: 'ٹھگنا', hi: 'ठगना', ar: 'احتال على', es: 'estafar', fr: 'escroquer' },
@@ -309,7 +310,7 @@
       alt: 'A woman with a red nose and a scarf holds her sore throat. Her voice comes out as a rough, jagged line.'
     },
     {
-      id: 'rasp', word: 'rasp', type: 'noun', sayIt: 'RAHSP',
+      id: 'rasp', family: true, word: 'rasp', type: 'noun', sayIt: 'RAHSP',
       added: '2026-12-26', batch: 2,
       meaning: 'A rough tool for shaping wood; also a scraping sound.',
       tr: { ur: 'ریتی', hi: 'रेती', ar: 'مبرد', es: 'escofina', fr: 'râpe' },
@@ -333,7 +334,7 @@
       alt: 'A man talks through a thick scarf that covers his mouth. A woman leans in, a hand at her ear.'
     },
     {
-      id: 'muffle', word: 'muffle', type: 'verb', sayIt: 'MUF-ul',
+      id: 'muffle', family: true, word: 'muffle', type: 'verb', sayIt: 'MUF-ul',
       added: '2026-12-26', batch: 2,
       meaning: 'To make a sound quieter by covering it.',
       tr: { ur: 'آواز دبانا', hi: 'आवाज़ दबाना', ar: 'كتم الصوت', es: 'amortiguar', fr: 'étouffer' },
@@ -357,7 +358,7 @@
       alt: 'Two people look at an empty cake plate. One imagines a cat did it; the other imagines a man.'
     },
     {
-      id: 'conjecture', word: 'conjecture', type: 'noun', sayIt: 'kun-JEK-chuh',
+      id: 'conjecture', family: true, word: 'conjecture', type: 'noun', sayIt: 'kun-JEK-chuh',
       added: '2026-12-26', batch: 2,
       meaning: 'A guess made without enough facts to prove it.',
       tr: { ur: 'قیاس', hi: 'अटकल', ar: 'تخمين', es: 'conjetura', fr: 'conjecture' },
@@ -381,7 +382,7 @@
       alt: 'A furious man has just thrown his phone, and it breaks against the wall.'
     },
     {
-      id: 'hurl', word: 'hurl', type: 'verb', sayIt: 'HURL',
+      id: 'hurl', family: true, word: 'hurl', type: 'verb', sayIt: 'HURL',
       added: '2026-12-26', batch: 2,
       meaning: 'To throw something very hard.',
       tr: { ur: 'زور سے پھینکنا', hi: 'ज़ोर से फेंकना', ar: 'قذف', es: 'arrojar', fr: 'lancer avec force' },
@@ -429,7 +430,7 @@
       alt: 'A man with an axe is about to cut a big tree. A woman runs up with a paper that says “Stop”.'
     },
     {
-      id: 'reprieve', word: 'reprieve', type: 'noun', sayIt: 'ri-PREEV',
+      id: 'reprieve', family: true, word: 'reprieve', type: 'noun', sayIt: 'ri-PREEV',
       added: '2026-12-26', batch: 2,
       meaning: 'An order that stops or delays a punishment or bad event.',
       tr: { ur: 'سزا میں مہلت', hi: 'मोहलत', ar: 'إرجاء العقوبة', es: 'indulto', fr: 'sursis' },
@@ -476,7 +477,7 @@
       alt: 'A woman sits with a cup of tea, a hand on her chin, and thinks about two different houses.'
     },
     {
-      id: 'mull', word: 'mull', type: 'verb', sayIt: 'MUL',
+      id: 'mull', family: true, word: 'mull', type: 'verb', sayIt: 'MUL',
       added: '2026-12-26', batch: 2,
       meaning: 'To think about something slowly and for a long time.',
       tr: { ur: 'غور کرنا', hi: 'सोचविचार करना', ar: 'فكّر مليًا', es: 'reflexionar', fr: 'réfléchir' },
@@ -500,7 +501,7 @@
       alt: 'A puzzled man looks at a big page. Thick black bars cover almost every line.'
     },
     {
-      id: 'redact', word: 'redact', type: 'verb', sayIt: 'ri-DAKT',
+      id: 'redact', family: true, word: 'redact', type: 'verb', sayIt: 'ri-DAKT',
       added: '2026-12-26', batch: 2,
       meaning: 'To hide or remove the secret parts of a text.',
       tr: { ur: 'حذف کرنا', hi: 'हटाना', ar: 'حجب', es: 'tachar', fr: 'caviarder' },
@@ -524,7 +525,7 @@
       alt: 'A woman drives a car with a red letter L on it. A worried teacher sits next to her.'
     },
     {
-      id: 'provision', word: 'provision', type: 'noun', sayIt: 'pruh-VIZH-un',
+      id: 'provision', family: true, word: 'provision', type: 'noun', sayIt: 'pruh-VIZH-un',
       added: '2026-12-26', batch: 2,
       meaning: 'Giving or preparing something that people need.',
       tr: { ur: 'فراہمی', hi: 'प्रावधान', ar: 'توفير', es: 'provisión', fr: 'fourniture' },
@@ -548,7 +549,7 @@
       alt: 'In a boxing ring, a thin man looks up in fear at a huge, strong boxer.'
     },
     {
-      id: 'reckon', word: 'reckon', type: 'verb', sayIt: 'REK-un',
+      id: 'reckon', family: true, word: 'reckon', type: 'verb', sayIt: 'REK-un',
       added: '2026-12-26', batch: 2,
       meaning: 'To think or guess; also, to count or work out.',
       tr: { ur: 'اندازہ لگانا', hi: 'अंदाज़ा लगाना', ar: 'ظنّ', es: 'calcular', fr: 'estimer' },
@@ -572,7 +573,7 @@
       alt: 'A serious woman speaks with a hand on her heart, and a man listens closely.'
     },
     {
-      id: 'earnest', word: 'earnest', type: 'adjective', sayIt: 'UR-nist',
+      id: 'earnest', family: true, word: 'earnest', type: 'adjective', sayIt: 'UR-nist',
       added: '2026-12-26', batch: 2,
       meaning: 'Very serious and honest about what you say or do.',
       tr: { ur: 'سنجیدہ', hi: 'गंभीर', ar: 'جاد', es: 'serio', fr: 'sérieux' },
@@ -632,7 +633,7 @@
       alt: 'In heavy rain, a proud man stands dry under his umbrella. Beside him a man in sunglasses is wet and unhappy.'
     },
     {
-      id: 'vindicate', word: 'vindicate', type: 'verb', sayIt: 'VIN-di-kayt',
+      id: 'vindicate', family: true, word: 'vindicate', type: 'verb', sayIt: 'VIN-di-kayt',
       added: '2026-12-26', batch: 2,
       meaning: 'To prove that somebody is right or not guilty.',
       tr: { ur: 'بے گناہ ثابت کرنا', hi: 'निर्दोष ठहराना', ar: 'برّأ', es: 'exonerar', fr: 'innocenter' },
@@ -656,7 +657,7 @@
       alt: 'A man sits on a sofa with folded arms and an angry face, and looks away from the board game on the table.'
     },
     {
-      id: 'sulk', word: 'sulk', type: 'verb', sayIt: 'SULK',
+      id: 'sulk', family: true, word: 'sulk', type: 'verb', sayIt: 'SULK',
       added: '2026-12-26', batch: 2,
       meaning: 'To be silent and cross because you did not get your way.',
       tr: { ur: 'روٹھنا', hi: 'रूठना', ar: 'تجهّم', es: 'enfurruñarse', fr: 'bouder' },
@@ -680,7 +681,7 @@
       alt: 'A woman with a list directs with a stick, like a conductor. Around her: a cake, flowers, a car and a clock.'
     },
     {
-      id: 'orchestrate', word: 'orchestrate', type: 'verb', sayIt: 'OR-kis-trayt',
+      id: 'orchestrate', family: true, word: 'orchestrate', type: 'verb', sayIt: 'OR-kis-trayt',
       added: '2026-12-26', batch: 2,
       meaning: 'To plan something carefully, often in secret.',
       tr: { ur: 'منصوبہ بندی کرنا', hi: 'सुनियोजित करना', ar: 'دبّر', es: 'orquestar', fr: 'orchestrer' },
@@ -692,7 +693,7 @@
       alt: 'A woman puts a finger to her lips. Two friends hide behind a sofa, with balloons and a cake ready.'
     },
     {
-      id: 'orchestra', word: 'orchestra', type: 'noun', sayIt: 'OR-kis-truh',
+      id: 'orchestra', family: true, word: 'orchestra', type: 'noun', sayIt: 'OR-kis-truh',
       added: '2026-12-26', batch: 2,
       meaning: 'A large group of musicians who play together.',
       tr: { ur: 'آرکسٹرا', hi: 'ऑर्केस्ट्रा', ar: 'أوركسترا', es: 'orquesta', fr: 'orchestre' },
@@ -716,7 +717,7 @@
       alt: 'A man smiles at his phone as he walks. He does not see the open hole in front of his foot.'
     },
     {
-      id: 'oblivion', word: 'oblivion', type: 'noun', sayIt: 'uh-BLIV-ee-un',
+      id: 'oblivion', family: true, word: 'oblivion', type: 'noun', sayIt: 'uh-BLIV-ee-un',
       added: '2026-12-26', batch: 2,
       meaning: 'Being completely forgotten, or not knowing anything.',
       tr: { ur: 'گمنامی', hi: 'विस्मृति', ar: 'نسيان', es: 'olvido', fr: 'oubli' },
@@ -740,7 +741,7 @@
       alt: 'Rain falls hard, but two people eat their picnic happily, dry under a tent they put up before.'
     },
     {
-      id: 'contingent', word: 'contingent', type: 'adjective', sayIt: 'kun-TIN-junt',
+      id: 'contingent', family: true, word: 'contingent', type: 'adjective', sayIt: 'kun-TIN-junt',
       added: '2026-12-26', batch: 2,
       meaning: 'Depending on something else that may or may not happen.',
       tr: { ur: 'مشروط', hi: 'निर्भर', ar: 'مشروط', es: 'supeditado', fr: 'subordonné' },
@@ -776,7 +777,7 @@
       alt: 'A pretty house looks fine, but under the ground insects have eaten long tunnels into its wooden base.'
     },
     {
-      id: 'insidious', word: 'insidious', type: 'adjective', sayIt: 'in-SID-ee-us',
+      id: 'insidious', family: true, word: 'insidious', type: 'adjective', sayIt: 'in-SID-ee-us',
       added: '2026-12-26', batch: 2,
       meaning: 'Spreading harm slowly, without being noticed.',
       tr: { ur: 'درپردہ نقصان دہ', hi: 'चुपके से घातक', ar: 'خبيث', es: 'insidioso', fr: 'insidieux' },
@@ -800,7 +801,7 @@
       alt: 'Three bright tent-like buildings stand in a row on the grass, each with its own flag.'
     },
     {
-      id: 'pavilion', word: 'pavilion', type: 'noun', sayIt: 'puh-VIL-yun',
+      id: 'pavilion', family: true, word: 'pavilion', type: 'noun', sayIt: 'puh-VIL-yun',
       added: '2026-12-26', batch: 2,
       meaning: 'A light or open building for shelter, sport or shows.',
       tr: { ur: 'شامیانہ', hi: 'मंडप', ar: 'جناح', es: 'pabellón', fr: 'pavillon' },
@@ -823,7 +824,7 @@
       alt: 'Water boils in a glass flask over a flame. The steam cools in a long tube and drips into a glass, clean.'
     },
     {
-      id: 'distil', word: 'distil', type: 'verb', sayIt: 'di-STIL',
+      id: 'distil', family: true, word: 'distil', type: 'verb', sayIt: 'di-STIL',
       added: '2026-12-26', batch: 2,
       meaning: 'To make a liquid pure; to keep only the best or main part.',
       tr: { ur: 'کشید کرنا', hi: 'आसवन करना', ar: 'قطّر', es: 'destilar', fr: 'distiller' },
@@ -848,7 +849,7 @@
       alt: 'A laughing woman on the top step holds a gold cup high above her head while bits of bright paper fall.'
     },
     {
-      id: 'exult', word: 'exult', type: 'verb', sayIt: 'ig-ZULT',
+      id: 'exult', family: true, word: 'exult', type: 'verb', sayIt: 'ig-ZULT',
       added: '2026-12-26', batch: 2,
       meaning: 'To feel and show great joy, often at a success.',
       tr: { ur: 'خوشی سے جھومنا', hi: 'ख़ुशी से झूमना', ar: 'ابتهج', es: 'exultar', fr: 'exulter' },
@@ -872,7 +873,7 @@
       alt: 'A proud man in a purple suit holds up his shining gold watch. The woman beside him is not impressed.'
     },
     {
-      id: 'flaunt', word: 'flaunt', type: 'verb', sayIt: 'FLAWNT',
+      id: 'flaunt', family: true, word: 'flaunt', type: 'verb', sayIt: 'FLAWNT',
       added: '2026-12-26', batch: 2,
       meaning: 'To show something off, so that others will notice.',
       tr: { ur: 'دکھاوا کرنا', hi: 'दिखावा करना', ar: 'تباهى', es: 'alardear', fr: 'exhiber' },
@@ -897,7 +898,7 @@
       alt: 'A plate of food between two hands: a worker puts down one coin, and the company puts down three.'
     },
     {
-      id: 'subsidize', word: 'subsidize', type: 'verb', typeNote: 'also “subsidise”', sayIt: 'SUB-si-dyz',
+      id: 'subsidize', family: true, word: 'subsidize', type: 'verb', typeNote: 'also “subsidise”', sayIt: 'SUB-si-dyz',
       added: '2026-12-26', batch: 2,
       meaning: 'To pay part of the cost, so that others pay less.',
       tr: { ur: 'سبسڈی دینا', hi: 'सब्सिडी देना', ar: 'دعم ماليًا', es: 'subvencionar', fr: 'subventionner' },
@@ -910,7 +911,7 @@
       alt: 'A big hand from the city hall drops many coins into a bus, while a passenger pays with one small coin.'
     },
     {
-      id: 'subsidy', word: 'subsidy', type: 'noun', sayIt: 'SUB-si-dee',
+      id: 'subsidy', family: true, word: 'subsidy', type: 'noun', sayIt: 'SUB-si-dee',
       added: '2026-12-26', batch: 2,
       meaning: 'Money a government gives to keep a price or cost low.',
       tr: { ur: 'سبسڈی', hi: 'सब्सिडी', ar: 'إعانة مالية', es: 'subvención', fr: 'subvention' },
@@ -934,7 +935,7 @@
       alt: 'At a restaurant table, a woman wonders how many coins to put in the tip jar. The waiter waits politely.'
     },
     {
-      id: 'discretion', word: 'discretion', type: 'noun', sayIt: 'dis-KRESH-un',
+      id: 'discretion', family: true, word: 'discretion', type: 'noun', sayIt: 'dis-KRESH-un',
       added: '2026-12-26', batch: 2,
       meaning: 'The freedom to decide; also, care in what you say or do.',
       tr: { ur: 'صوابدید', hi: 'विवेक', ar: 'حسن التقدير', es: 'discreción', fr: 'discrétion' },
@@ -958,7 +959,7 @@
       alt: 'A woman lifts a white sheet with a ghost face. Under it there is only a broom in a bucket.'
     },
     {
-      id: 'bunk', word: 'bunk', type: 'noun', typeNote: 'informal', sayIt: 'BUNK',
+      id: 'bunk', family: true, word: 'bunk', type: 'noun', typeNote: 'informal', sayIt: 'BUNK',
       added: '2026-12-26', batch: 2,
       meaning: 'Nonsense; something that is not true.',
       tr: { ur: 'بکواس', hi: 'बकवास', ar: 'هراء', es: 'tonterías', fr: 'foutaises' },
@@ -983,7 +984,7 @@
       alt: 'Water shoots up through a hole in a small boat, and the two people in it are frightened.'
     },
     {
-      id: 'peril', word: 'peril', type: 'noun', sayIt: 'PER-il',
+      id: 'peril', family: true, word: 'peril', type: 'noun', sayIt: 'PER-il',
       added: '2026-12-26', batch: 2,
       meaning: 'Serious danger.',
       tr: { ur: 'شدید خطرہ', hi: 'संकट', ar: 'خطر', es: 'peligro', fr: 'péril' },
@@ -1007,7 +1008,7 @@
       alt: 'A woman gives a man a red flower. He looks down with very red cheeks and a small smile.'
     },
     {
-      id: 'bashful', word: 'bashful', type: 'adjective', sayIt: 'BASH-ful',
+      id: 'bashful', family: true, word: 'bashful', type: 'adjective', sayIt: 'BASH-ful',
       added: '2026-12-26', batch: 2,
       meaning: 'Shy and easily embarrassed.',
       tr: { ur: 'شرمیلا', hi: 'लजीला', ar: 'خجول', es: 'vergonzoso', fr: 'timide' },
@@ -1031,7 +1032,7 @@
       alt: 'In a library, an angry old librarian points a finger at a man with a phone, who looks ashamed.'
     },
     {
-      id: 'rebuke', word: 'rebuke', type: 'verb', sayIt: 'ri-BYOOK',
+      id: 'rebuke', family: true, word: 'rebuke', type: 'verb', sayIt: 'ri-BYOOK',
       added: '2026-12-26', batch: 2,
       meaning: 'To tell somebody sharply that they did wrong.',
       tr: { ur: 'سرزنش کرنا', hi: 'फटकारना', ar: 'وبّخ', es: 'reprender', fr: 'réprimander' },
@@ -1055,7 +1056,7 @@
       alt: 'A crying woman holds an empty dog lead. On the wall there is a poster of her lost dog.'
     },
     {
-      id: 'distress', word: 'distress', type: 'noun', sayIt: 'di-STRES',
+      id: 'distress', family: true, word: 'distress', type: 'noun', sayIt: 'di-STRES',
       added: '2026-12-26', batch: 2,
       meaning: 'Great worry, sadness or pain; also, serious danger.',
       tr: { ur: 'شدید پریشانی', hi: 'व्यथा', ar: 'كرب', es: 'angustia', fr: 'détresse' },
@@ -1102,7 +1103,7 @@
       alt: 'A tired woman walks slowly through a deep sea of papers that comes up to her waist.'
     },
     {
-      id: 'wade', word: 'wade', type: 'verb', sayIt: 'WAYD',
+      id: 'wade', family: true, word: 'wade', type: 'verb', sayIt: 'WAYD',
       added: '2026-12-26', batch: 2,
       meaning: 'To walk through water or something that slows you down.',
       tr: { ur: 'پانی میں چلنا', hi: 'पानी में चलना', ar: 'خاض', es: 'vadear', fr: 'patauger' },
@@ -1126,7 +1127,7 @@
       alt: 'A cold man pushes slowly through deep snow that comes up to his knees. His house is still far away.'
     },
     {
-      id: 'hinder', word: 'hinder', type: 'verb', sayIt: 'HIN-duh',
+      id: 'hinder', family: true, word: 'hinder', type: 'verb', sayIt: 'HIN-duh',
       added: '2026-12-26', batch: 2,
       meaning: 'To make it harder for somebody or something to move on.',
       tr: { ur: 'رکاوٹ ڈالنا', hi: 'बाधा डालना', ar: 'أعاق', es: 'obstaculizar', fr: 'gêner' },
@@ -1150,7 +1151,7 @@
       alt: 'An excited woman points at the window, where snow is falling, and calls out “Snow!”'
     },
     {
-      id: 'exclaim', word: 'exclaim', type: 'verb', sayIt: 'ik-SKLAYM',
+      id: 'exclaim', family: true, word: 'exclaim', type: 'verb', sayIt: 'ik-SKLAYM',
       added: '2026-12-26', batch: 2,
       meaning: 'To say something suddenly and loudly, with strong feeling.',
       tr: { ur: 'پکار اٹھنا', hi: 'चिल्ला उठना', ar: 'هتف', es: 'exclamar', fr: 's’exclamer' },
@@ -1174,7 +1175,7 @@
       alt: 'First, a man with his own face. Then the same man in a hat, with a false nose, glasses and a moustache.'
     },
     {
-      id: 'guise', word: 'guise', type: 'noun', sayIt: 'GYZ',
+      id: 'guise', family: true, word: 'guise', type: 'noun', sayIt: 'GYZ',
       added: '2026-12-26', batch: 2,
       meaning: 'How something seems on the outside, often to hide the truth.',
       tr: { ur: 'روپ', hi: 'वेश', ar: 'مظهر', es: 'apariencia', fr: 'apparence' },
@@ -1198,7 +1199,7 @@
       alt: 'Rain falls at last on dry, cracked ground. Three people laugh and dance with their arms in the air.'
     },
     {
-      id: 'joy', word: 'joy', type: 'noun', sayIt: 'JOY',
+      id: 'joy', family: true, word: 'joy', type: 'noun', sayIt: 'JOY',
       added: '2026-12-26', batch: 2,
       meaning: 'A feeling of great happiness.',
       tr: { ur: 'خوشی', hi: 'आनंद', ar: 'بهجة', es: 'alegría', fr: 'joie' },
