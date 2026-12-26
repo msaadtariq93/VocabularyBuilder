@@ -27,7 +27,7 @@ How to write a word and draw its picture is in `CLAUDE.md`.
 - **Name.** "My Word Cards" is a working name. To change it, search for it in `index.html`, `manifest.webmanifest` and this file.
 - **On the device.** Everything is kept under `vb.` (chosen language, your marks, tips already seen). Nothing is sent anywhere except the visit counts below.
 - **Analytics.** Google Analytics `G-99PCLQTB0Q`, made for this app only. It loads only on `msaadtariq.com`, never on a local preview, and the app does not need it.
-- **Know and Practise.** The app opens on one list of all the words. "Know" puts a tick beside the word there, "Practise" an arrow going round. Nothing else happens: no days, no rounds.
+- **Know and Practise.** Home has one tile, and it opens the cards where you left off. "Know" puts a tick beside the word in the Search list, "Practise" an arrow going round. Nothing else happens: no days, no rounds.
 
 ## Credits
 

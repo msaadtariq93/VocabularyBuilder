@@ -24,7 +24,7 @@
   ],
   "screenshots": [
     { "src": "screenshots/phone-card.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "A word card with its picture and meaning" },
-    { "src": "screenshots/phone-home.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "All the words, with a search box" },
+    { "src": "screenshots/phone-home.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "Home: all the words" },
     { "src": "screenshots/wide-card.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "A word card on a tablet or computer" }
   ]
 }

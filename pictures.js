@@ -1011,8 +1011,18 @@
     }
   };
 
+  /* ================= The tile on Home (240 x 240, centred at 120 120) ================= */
+  var ART = {
+    /* books on a shelf, from A to Z */
+    all: function () {
+      return '<rect width="240" height="240" fill="#E5EEFF"/>' + fkBox(26, 188, 188, 18, WOOD, 6) + fkBook(44, 78, 38, 110, RED) + label(62, 142, 'A', 30, '#FFFFFF') + fkBook(82, 96, 30, 92, YELLOW) +
+        fkBook(112, 66, 34, 122, GREEN) + '<g transform="rotate(12 180 188)">' + fkBook(156, 82, 38, 104, BLUE) + label(174, 142, 'Z', 30, '#FFFFFF') + '</g>';
+    }
+  };
+
   var root = typeof window !== 'undefined' ? window : globalThis;
   root.PICTURES = PICTURES;
+  root.TILE_ART = ART;
   /* the helpers, so a page or a console can try them */
   root.DRAW = { pair: pair, steps: steps, person: fkPerson, who: who };
 })();

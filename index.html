@@ -57,7 +57,7 @@
     }
 
     /* ===== Launch splash: sunny yellow (same as the manifest background_color, so it follows the phone's own
-       launch screen without a flash), the bobbing book and three bouncing dots. Fades out once the list is ready. ===== */
+       launch screen without a flash), the bobbing book and three bouncing dots. Fades out once Home is ready. ===== */
     .splash {
       position: fixed; inset: 0; z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
@@ -285,9 +285,51 @@
     .screen { animation: fade-in var(--dur-med) var(--ease-out); }
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-    /* ---------- the first screen: every word, with a search box ---------- */
+    /* ---------- home: one tile, and it opens the cards ---------- */
+    .home-body { display: flex; flex-direction: column; padding: var(--sp-5) var(--sp-5) var(--sp-5); }
+    .cat-tile {
+      position: relative;
+      display: grid;
+      width: min(340px, 100%);
+      margin: auto;
+      grid-template-rows: auto 1fr;
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-2) var(--sp-3);
+      border: 0;
+      border-radius: var(--r-lg);
+      background: var(--cat);
+      color: var(--c-ink);
+      box-shadow: var(--sticker) var(--cat-deep);
+      text-align: center;
+      cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+    .cat-tile > * { display: block; }
+    .cat-tile:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--cat-deep); }
+    @media (hover: hover) { .cat-tile:hover { transform: translateY(-3px) rotate(-1deg); } }
+    .cat-thumb { overflow: hidden; border-radius: calc(var(--r-lg) - 6px); background: #E5EEFF; }
+    .cat-thumb svg { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+    .cat-name {
+      align-self: center;
+      font-family: var(--font-display);
+      font-size: var(--fs-xl);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--c-ink);
+    }
+    .cat-count { display: block; font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; }
+    .home-foot { padding-top: var(--sp-8); text-align: center; color: var(--c-ink-soft); font-size: var(--fs-sm); font-weight: 700; }
+    .home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+    .small-pill {
+      display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-5);
+      border: 0; border-radius: var(--r-pill); background: transparent; box-shadow: inset 0 0 0 3px var(--c-ink);
+      font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; cursor: pointer;
+    }
+    :where(.app) .small-pill { color: var(--c-ink); }
+    .small-pill.is-solid { background: var(--c-ink); color: #FFFFFF; box-shadow: none; }
+
+    /* ---------- the list of words, with a search box: opened from Search on Home ---------- */
     .list-head { padding: var(--sp-3) var(--sp-4) var(--sp-3); }
-    .list-side { flex: none; width: var(--round-md); }     /* the same on both sides, so the title stays centred */
     .search { position: relative; margin-top: var(--sp-3); }
     .search > svg { position: absolute; left: 18px; top: 50%; margin-top: -12px; pointer-events: none; }
     .search input {
@@ -532,10 +574,13 @@
     /* ---------- phone turned sideways: the meaning on the left, how to use it on the right ---------- */
     @media (orientation: landscape) and (max-height: 540px) {
       .app { max-width: 900px; }
+      .home-body { padding-block: var(--sp-3); }
+      .cat-thumb svg { aspect-ratio: auto; height: min(170px, 42vh); }
+      .home-foot { padding-top: var(--sp-4); }
       .list-head { display: flex; align-items: center; gap: var(--sp-4); padding-block: var(--sp-2); }
       .list-head > .od-row { flex: none; }
       .list-head .deck-title { flex: none; }
-      .list-head .list-side { width: auto; } .list-head .list-side:first-child { display: none; } .list-head .round { width: 48px; height: 48px; }
+      .list-head .od-spacer { display: none; }
       .search { flex: 1; margin-top: 0; }
       .search input { height: 48px; } .search-clear { top: 2px; }
       .deck-head { padding-block: var(--sp-2) 0; }
@@ -667,7 +712,7 @@
   </script>
 </head>
 <body>
-      <!-- Launch splash (decorative): removed by the script once the list is drawn and the fonts are in -->
+      <!-- Launch splash (decorative): removed by the script once Home is drawn and the fonts are in -->
       <div class="splash" id="splash" aria-hidden="true">
         <svg class="splash-mark" viewBox="26 40 188 116" width="188" height="116"><g transform="translate(120 96)"><clipPath id="bk1"><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z"/></clipPath><g clip-path="url(#bk1)"><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="#3375d6"/><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="#3D8BFF" transform="translate(-4 -4)"/></g><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="bk2"><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z"/></clipPath><g clip-path="url(#bk2)"><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="#d6d6d6"/><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="#FFFFFF" transform="translate(4 -3)"/></g><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="bk3"><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z"/></clipPath><g clip-path="url(#bk3)"><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="#d6d6d6"/><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="#FFFFFF" transform="translate(-5 -3)"/></g><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-60 -24Q-38 -30 -18 -20M-60 -6Q-38 -12 -18 -2M-60 12Q-38 6 -18 16" fill="none" stroke="#B9C3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 -24Q38 -30 18 -20M60 -6Q38 -12 18 -2M60 12Q38 6 18 16" fill="none" stroke="#B9C3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
         <p class="splash-name" id="splash-name"></p>
@@ -681,14 +726,35 @@
       <main class="shell" id="shell">
         <div class="app" id="app">
 
-          <!-- The first screen: every word -->
-          <section class="screen od-screen" id="screen-list" aria-labelledby="list-title">
+          <!-- Home: one tile -->
+          <section class="screen od-screen" id="screen-home" aria-labelledby="home-title">
+            <header><h1 class="visually-hidden" id="home-title" tabindex="-1"></h1></header>
+            <div class="od-scroll home-body">
+              <button type="button" class="cat-tile" id="home-tile"></button>
+              <footer class="home-foot">
+                <div class="home-actions">
+                  <button type="button" class="small-pill" id="home-search">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>
+                    Search
+                  </button>
+                  <!-- Always-there way to get the app, hidden once installed -->
+                  <button type="button" class="small-pill is-solid" id="home-install">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                    Install
+                  </button>
+                </div>
+              </footer>
+            </div>
+            <div></div>
+          </section>
+
+          <!-- The list of words, to find one -->
+          <section class="screen od-screen" id="screen-list" aria-labelledby="list-title" hidden>
             <header class="list-head">
               <div class="od-row">
-                <span class="list-side"></span>
-                <h1 class="deck-title od-fill" id="list-title" tabindex="-1"></h1>
-                <!-- Always-there way to get the app, hidden once installed -->
-                <span class="list-side"><button type="button" class="round" id="list-install" aria-label="Install the app"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span>
+                <button type="button" class="round od-fixed" id="list-home" aria-label="Home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
+                <h1 class="deck-title od-fill" id="list-title" tabindex="-1">All words</h1>
+                <span class="od-spacer" style="width: var(--round-md)"></span>
               </div>
               <div class="search">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>
@@ -704,8 +770,8 @@
           <section class="screen od-screen" id="screen-deck" aria-labelledby="deck-title" hidden>
             <header>
               <div class="deck-head od-row">
-                <button type="button" class="round od-fixed" id="deck-back" aria-label="Back to the words">
-                  <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                <button type="button" class="round od-fixed" id="deck-back" aria-label="Home">
+                  <span class="ico" id="deck-back-home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span><span class="ico" id="deck-back-list" hidden><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
                 </button>
                 <h1 class="deck-title od-fill" id="deck-title" tabindex="-1"></h1>
                 <button type="button" class="card-more" id="deck-lang" aria-haspopup="dialog" aria-expanded="false" aria-controls="lang-sheet">
@@ -742,7 +808,7 @@
 
         <!-- The language menu: opened from the three dots at the top right of a card, never by itself -->
         <dialog class="card-menu" id="lang-sheet" aria-label="Show the meaning in"></dialog>
-        <!-- Install popup: opened from the button on the first screen, only while the app is not installed -->
+        <!-- Install popup: opened from the button on Home, only while the app is not installed -->
         <dialog class="sheet" id="install-sheet" aria-labelledby="install-title" aria-describedby="install-text">
           <img src="icons/icon-192.png" width="72" height="72" alt="" />
           <h2 class="install-title" id="install-title">Get the app</h2>
@@ -782,6 +848,7 @@
     }).sort(function (a, b) { return a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }); });
     /* ================= Storage (falls back to memory) =================
        vb.progress  { word id: { last } }: your last answer, 'know' or 'practise' (older visits saved 'still' for practise)
+       vb.at        the word to start from: the card that was open last
        vb.lang      the language shown beside the English meaning; none until one is chosen
        vb.howto, vb.installHave: the coach marks and the install popup */
     var memory = {};
@@ -822,17 +889,17 @@
     var app = $('app');
     var rootEl = document.documentElement;
     var themeMeta = document.querySelector('meta[name="theme-color"]');
-    var screens = { list: $('screen-list'), deck: $('screen-deck') };
+    var screens = { home: $('screen-home'), list: $('screen-list'), deck: $('screen-deck') };
     var cardEl = $('card'), front = $('card-front'), openEl = $('card-open'), answers = $('answers');
     var dotsEl = $('deck-dots');
     var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
     var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     var SOUND = $('front-icon').innerHTML;
-    $('list-title').textContent = APP_NAME;
+    $('home-title').textContent = APP_NAME;
 
     /* words: the open cards in order; trail: the cards underneath, while a word of the same family is open on top;
-       depth: the first card's own place in the Back history */
-    var state = { words: [], i: 0, revealed: false, trail: [], depth: 0 };
+       parent: where Back goes, 'home' or 'list'; depth: the first card's own place in the Back history */
+    var state = { words: [], i: 0, revealed: false, parent: 'home', trail: [], depth: 0 };
 
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function words(n) { return n + (n === 1 ? ' word' : ' words'); }
@@ -883,15 +950,36 @@
     langSheet.addEventListener('close', closeLang);   /* the Escape key too */
 
     /* ================= Screens ================= */
-    var current = 'list', listBody = $('list-body'), listScroll = 0;   /* like a native app, the list comes back where you left it */
+    var current = 'home', listBody = $('list-body'), listScroll = 0;   /* like a native app, the list comes back where you left it */
     function showScreen(name, focusEl) {
-      if (name !== current) track('screen_view', { screen_name: name === 'list' ? 'Words' : 'Card' });
+      if (name !== current) track('screen_view', { screen_name: name === 'home' ? 'Home' : name === 'list' ? 'Search' : 'Card' });
       if (current === 'list' && name !== 'list') listScroll = listBody.scrollTop;
       Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== name; });
       current = name;
       if (name !== 'deck') coachStop();
       if (name === 'list') listBody.scrollTop = listScroll;
       if (focusEl) focusEl.focus({ preventScroll: true });
+    }
+
+    /* ================= Home =================
+       One tile for all the words. It opens the cards at the one that was open last. */
+    function renderHome() {
+      var art = '';
+      try { art = '<svg viewBox="0 0 240 240" aria-hidden="true">' + window.TILE_ART.all() + '</svg>'; } catch (e) { /* no drawings file: the name is enough */ }
+      $('home-tile').innerHTML = '<span class="cat-thumb">' + art + '</span><span class="cat-name">All words<span class="cat-count">' + words(WORDS.length) + '</span></span>';
+    }
+    $('home-tile').addEventListener('click', function () { openDeck(WORDS, WORDS.indexOf(byId[store.get('vb.at', '')]), 'home'); });
+    $('home-search').addEventListener('click', function () {
+      searchBox.value = '';
+      listScroll = 0;
+      pushEntry('list');
+      showList();
+    });
+    function showHome() {
+      stopSpeech();
+      setTheme(false);
+      showScreen('home', $('home-tile'));
+      letSleep();
     }
 
     /* ================= The list of words ================= */
@@ -934,15 +1022,17 @@
       var row = e.target.closest('[data-word]');
       if (!row) return;
       var list = found();
-      openDeck(list, list.indexOf(byId[row.getAttribute('data-word')]));
+      openDeck(list, list.indexOf(byId[row.getAttribute('data-word')]), 'list');
     });
+    $('list-home').addEventListener('click', goHome);
 
     /* ================= The cards =================
-       They run through the list from the word that was tapped: all the words, or the ones the search found. */
-    function openDeck(list, at, byLink) {
+       From Home: all the words. From the list: the words the search found, starting with the one that was tapped. */
+    function openDeck(list, at, parent, byLink) {
       if (!list.length) return;
       state.words = list.slice();
       state.i = Math.max(0, at || 0);
+      state.parent = parent;
       state.trail = [];
       track('deck_start', { total: list.length });
       setTheme(true);
@@ -958,11 +1048,13 @@
       keepAwake();
     }
     function currentWord() { return state.words[state.i]; }
-    /* the arrow at the top left goes back to the list, or to the card underneath */
+    /* the title and the button at the top left: Home, or an arrow back to the list or to the card underneath */
     function renderDeckHead() {
-      var linked = state.trail.length > 0;
-      $('deck-title').textContent = linked ? 'Word family' : 'Words';
-      $('deck-back').setAttribute('aria-label', linked ? 'Back to ' + under().word : 'Back to the words');
+      var linked = state.trail.length > 0, arrow = linked || state.parent === 'list';
+      $('deck-title').textContent = linked ? 'Word family' : 'All words';
+      $('deck-back').setAttribute('aria-label', linked ? 'Back to ' + under().word : arrow ? 'Back to the list' : 'Home');
+      $('deck-back-home').hidden = arrow;
+      $('deck-back-list').hidden = !arrow;
       dotsEl.style.visibility = linked ? 'hidden' : '';
     }
 
@@ -994,6 +1086,7 @@
     function renderCard(direction) {
       var w = currentWord(), total = state.words.length;
       stopSpeech();
+      if (!state.trail.length && state.parent === 'home') store.set('vb.at', w.id);
       state.revealed = false;
       cardEl.classList.add('is-shut');
       front.hidden = false;
@@ -1191,9 +1284,10 @@
       if (state.trail.length) { closeLinked(1); stepBack(1); return; }
       var n = state.i + step;
       if (n < 0) return;
-      if (n >= state.words.length) {             /* after the last card: back to the list */
+      if (n >= state.words.length) {             /* after the last card: back to where it was opened, and next time from the first card */
         if (coach.step) coachFinish('deck_finished');
         track('deck_complete', { total: n });
+        if (state.parent === 'home') store.set('vb.at', '');
         goBack();
         return;
       }
@@ -1206,7 +1300,7 @@
     $('deck-back').addEventListener('click', function () { if (state.trail.length) go(-1); else goBack(); });
 
     /* ================= Back button (Android, browser) =================
-       The list is the first entry; a card and each family card opened from it add one. The screen always changes at once; history catches up afterwards. */
+       Home is the first entry; the list, a card and each family card opened from it add one. The screen always changes at once; history catches up afterwards. */
     var depth = 0, expectingPop = false, popTimer = 0;
     function pushEntry(s) { depth++; try { history.pushState({ vb: s, depth: depth }, ''); } catch (e) {} }
     function replaceEntry(s) { try { history.replaceState({ vb: s, depth: depth }, ''); } catch (e) {} }
@@ -1218,11 +1312,12 @@
       popTimer = setTimeout(function () { expectingPop = false; }, 2000);   /* never swallow a real Back press later */
       try { history.go(-n); } catch (e) { expectingPop = false; }
     }
-    function goBack() { showList(currentWord().id); stepBack(1); }     /* from the cards to the list */
+    function goHome() { showHome(); stepBack(depth); }
+    function goBack() { if (state.parent === 'list') { showList(currentWord().id); stepBack(1); } else goHome(); }     /* from the cards */
     if (history.state && history.state.vb) { try { history.replaceState(null, ''); } catch (e) {} }  /* fresh start after a reload */
     function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open'); }
     window.addEventListener('popstate', function (e) {
-      var s = (e.state && e.state.vb) || 'list';
+      var s = (e.state && e.state.vb) || 'home';
       var wanted = depth;
       depth = (e.state && e.state.depth) || 0;
       if (expectingPop) {
@@ -1239,8 +1334,9 @@
         if (extra > 0) closeLinked(extra); else if (extra < 0) stepBack(-extra);      /* Forward does not open one again */
         return;
       }
-      if (current === 'deck') showList(currentWord().id);
-      else if (s !== 'list') { depth = 0; try { history.replaceState(null, ''); } catch (x) {} }     /* Forward, from the list */
+      if (s === 'deck') stepBack(1);                 /* Forward does not open the cards again */
+      else if (s === 'list') showList(current === 'deck' ? currentWord().id : null);
+      else showHome();
     });
 
     /* ================= Taps, slides and keys =================
@@ -1320,7 +1416,7 @@
          2  the two answers: tap one                          (waits for the next card)
          3  slide the card: left for next, right for back      (shows it by moving the card; any tap, slide or answer ends it)
        Step 3 is shown once: seeing it marks the tour done (vb.howto), as do Skip and the last card, and it never
-       shows again on this device. Going back to the list before step 3 just ends it for now, so it starts again next time.
+       shows again on this device. Going back before step 3 just ends it for now, so it starts again next time.
        Someone who already slides during step 1 is not shown step 3. */
     var coachEl = $('coach'), coachSpot = $('coach-spot'), coachTip = $('coach-tip'), coachHand = $('coach-hand'), coachRing = $('coach-ring');
     var coachNext = $('coach-next'), coachPrev = $('coach-prev');
@@ -1469,7 +1565,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && coach.step && coachEl.classList.contains('is-on')) coachFinish('esc'); });
 
     /* ================= Install popup (Android / desktop Chrome and Edge; iPhone and iPad) =================
-       Nothing ever pops up by itself: the round button on the first screen opens it. The button goes once the app is installed.
+       Nothing ever pops up by itself: the button on Home opens it. The button goes once the app is installed.
        How that is known:
        - inside the installed app: display-mode standalone/fullscreen (or navigator.standalone on iPhone);
        - Chrome and Edge: appinstalled; and beforeinstallprompt comes only while the app is NOT installed;
@@ -1503,7 +1599,7 @@
       if (typeof installSheet.showModal === 'function') installSheet.showModal();
       else installSheet.setAttribute('open', '');
     }
-    var installBtn = $('list-install');
+    var installBtn = $('home-install');
     installBtn.hidden = isStandalone() || store.get('vb.installHave', false);
     installBtn.addEventListener('click', function () { if (!dialogOpen()) showInstallSheet(); });
     function closeInstall(answer) {
@@ -1558,7 +1654,7 @@
     }
 
     /* ================= Keep the screen on while a card is open =================
-       Reading a card can take a while; the screen should not dim meanwhile. Released on the list,
+       Reading a card can take a while; the screen should not dim meanwhile. Released on Home and the list,
        and after 5 minutes without a tap, so a tablet left on a card still goes to sleep. */
     var wakeLock = null;
     var wakeIdleTimer = 0;
@@ -1590,7 +1686,7 @@
 
     /* ================= Start ================= */
     renderLang();
-    renderList();
+    renderHome();
 
     /* Launch splash: stays until the fonts are in (at most 1.5 s), and at least 0.7 s after the page
        started loading so the book never just flickers. Then it fades and the status bar takes the screen's own colour. */
@@ -1600,7 +1696,7 @@
       var capped = Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1500); })]);
       capped.then(function () {
         setTimeout(function () {
-          if (current === 'list') themeMeta.setAttribute('content', GROUND);
+          if (current !== 'deck') themeMeta.setAttribute('content', GROUND);
           splash.classList.add('is-gone');
           setTimeout(function () { splash.remove(); }, 400);
         }, Math.max(0, 700 - performance.now()));
@@ -1612,14 +1708,14 @@
     track('app_open', { words_total: WORDS.length, app_mode: isStandalone() ? 'installed' : 'browser' });
 
     /* Links: ?word=<id> opens one card. The address is tidied first, so a reload does not reopen it.
-       (?open= came from the old home-screen shortcuts: it just opens the list.) */
+       (?open= came from the old home-screen shortcuts: it just opens Home.) */
     (function openLink() {
       var address = new URL(location.href), word = byId[address.searchParams.get('word')];
       if (!address.searchParams.has('open') && !address.searchParams.has('word')) return;
       address.searchParams.delete('open');
       address.searchParams.delete('word');
       try { history.replaceState(null, '', address.pathname + address.search); } catch (e) {}
-      if (word) openDeck(WORDS, WORDS.indexOf(word), true);
+      if (word) openDeck(WORDS, WORDS.indexOf(word), 'home', true);
     })();
 
     /* Offline support. Registered after load so it never slows the first screen.
