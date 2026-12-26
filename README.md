@@ -10,7 +10,7 @@ Difficult English words as picture cards. See a word, say what it means, tap to 
 | `sw.js` | the service worker: offline use |
 | `manifest.webmanifest`, `icon.svg`, `icons/`, `screenshots/` | installing the app |
 | `fonts/` | the three fonts, with their licences |
-| `vercel.json` | address and cache rules, if it is hosted on Vercel |
+| `vercel.json`, `.vercelignore` | address and cache rules, and what stays off the website, on Vercel |
 | `tools/` | the word checker and a local preview server |
 
 How to write a word and draw its picture is in `CLAUDE.md`.
