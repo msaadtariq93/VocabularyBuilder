@@ -406,12 +406,19 @@
     .card.is-entering.from-left { animation-name: card-in-left; }
     @keyframes card-in { from { opacity: 0; transform: translateX(32px) rotate(2deg); } to { opacity: 1; transform: none; } }
     @keyframes card-in-left { from { opacity: 0; transform: translateX(-32px) rotate(-2deg); } to { opacity: 1; transform: none; } }
-    /* before the tap: the word, how to say it, and a button to hear it */
-    .card-front { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-5); padding: var(--sp-5); text-align: center; container-type: inline-size; }
+    /* before the tap, a small guessing game: the picture and one sentence are the clues, Reveal shows the answer */
+    .card-front { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-4); padding: 14px 14px 18px; text-align: center; container-type: inline-size; }
+    .front-pic { flex: 1000 1 0; min-height: 0; max-height: 75cqw; display: grid; place-items: center; container-type: size; }
+    .front-pic:empty { display: none; }
+    .front-pic .card-media { width: min(100cqw, 133.33cqh); max-width: none; border-radius: var(--r-lg); }   /* as big as fits, never cropped */
+    .front-text { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; container-type: inline-size; }
+    .front-use { margin: 0; max-width: 30em; font-size: 18px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
+    .front-use:empty { display: none; }
+    .front-text > :first-child { margin-top: auto; }     /* the words sit in the middle of the room left, Reveal at the bottom */
+    .front-text .answer-btn { flex: none; width: 100%; margin-top: auto; }
     .card-front[hidden], .card-open[hidden] { display: none; }
-    .front-word { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; font-size: 44px; font-size: clamp(30px, calc(100cqw / (var(--n) * .58)), 76px); }
-    .front-sound { display: grid; gap: var(--sp-1); }
-    .say-it { font-size: var(--fs-lg); font-weight: 800; color: var(--c-ink-soft); letter-spacing: .02em; }
+    .front-word { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; font-size: 44px; font-size: clamp(30px, calc(100cqw / (var(--n) * .58)), 64px); }
+    .front-text .say-word { font-size: 19px; min-height: 44px; }
     .say-icon {
       display: grid; place-items: center; flex: none; width: var(--round-md); height: var(--round-md); padding: 0; border: 0; border-radius: 50%;
       background: var(--cat); box-shadow: 0 4px 0 var(--cat-deep); cursor: pointer;
@@ -475,12 +482,9 @@
     .is-tiny { --t: 14px; }
     .app mark { padding: 0 5px; margin: 0 -1px; border-radius: 7px; background: #FFDD80; color: inherit; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-    /* Reveal, then the two answers in the same place, so nothing jumps */
+    /* the two answers, once the card is open */
     .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-5); }
-    .answers > * { grid-row: 1; grid-column: 1; }
-    .answers > .is-know { grid-column: 2; }
-    .answers > .is-reveal { grid-column: 1 / -1; }
-    .answers.is-off > :not(.is-reveal), .answers:not(.is-off) > .is-reveal { visibility: hidden; }
+    .answers.is-off { display: none; }
     .answer-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 64px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill);
       background: var(--c-surface); box-shadow: var(--sticker) rgba(14,22,64,.22); font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; cursor: pointer;
@@ -604,6 +608,8 @@
       .answers { padding: 0 var(--sp-3) var(--sp-3); }
       .answer-btn { min-height: 50px; }
     }
+    @media (orientation: portrait) and (max-height: 660px) { .card-front { gap: 10px; padding: 10px 10px 14px; } .front-text { gap: 6px; } .front-use { font-size: 16px; line-height: 1.4; } }
+    @media (orientation: portrait) and (max-height: 520px), (orientation: landscape) and (max-height: 340px) { .front-use { display: none; } }
     /* ---------- phone turned sideways: the meaning on the left, how to use it on the right ---------- */
     @media (orientation: landscape) and (max-height: 540px) {
       .app { max-width: 900px; }
@@ -628,10 +634,11 @@
       .deck-title { font-size: var(--fs-lg); }
       .progress { padding-top: var(--sp-1); }
       .deck-body { padding-block: var(--sp-2) 14px; }
-      .card-front { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-6); padding: var(--sp-3) var(--sp-8); align-content: center; }
-      .front-word { font-size: clamp(30px, calc(60cqw / (var(--n) * .58)), 68px); }
-      .card-front .front-sound { grid-row: 2; }
-      .card-front > .say-icon { grid-row: 1 / 3; grid-column: 2; }
+      .card-front { flex-direction: row; align-items: stretch; gap: var(--sp-5); padding: 12px 18px 14px 12px; }
+      .front-pic { flex: 1 1 0; max-height: none; }
+      .front-text { flex: 1 1 0; min-width: 0; gap: 8px; }
+      .front-word { font-size: clamp(28px, calc(100cqw / (var(--n) * .58)), 52px); }
+      .front-use { font-size: 16px; line-height: 1.4; }
       .card-open { flex-direction: row; gap: 18px; padding: 10px 16px; }
       .card-col { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 5px; }
       .card-col > * { flex: none; }
@@ -825,11 +832,13 @@
             <div class="deck-body">
               <article class="card is-shut" id="card" aria-roledescription="word card">
                 <div class="card-front" id="card-front">
-                  <h2 class="front-word" id="front-word" lang="en-GB"></h2>
-                  <div class="front-sound">
-                    <p class="say-it" id="front-say-it"></p>
+                  <div class="front-pic" id="front-pic"></div>
+                  <div class="front-text">
+                    <h2 class="front-word" id="front-word" lang="en-GB"></h2>
+                    <button type="button" class="say-word" id="front-say" aria-label="Hear the word"><span class="say-icon is-mini" id="front-icon" aria-hidden="true"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span id="front-say-it"></span></button>
+                    <p class="front-use" id="front-use" lang="en-GB"></p>
+                    <button type="button" class="answer-btn is-reveal" id="reveal-btn">Reveal</button>
                   </div>
-                  <button type="button" class="say-icon" id="front-say" aria-label="Hear the word"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
                 </div>
                 <div class="card-open" id="card-open" tabindex="0" role="region" hidden></div>
 
@@ -837,7 +846,6 @@
             </div>
 
             <footer class="answers is-off" id="answers">
-              <button type="button" class="answer-btn is-reveal" id="reveal-btn">Reveal</button>
               <button type="button" class="answer-btn" id="still-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Again</button>
               <button type="button" class="answer-btn is-know" id="know-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Know</button>
             </footer>
@@ -970,7 +978,7 @@
     var dotsEl = $('deck-dots');
     var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
     var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
-    var SOUND = $('front-say').innerHTML;
+    var SOUND = $('front-icon').innerHTML;
     $('home-title').textContent = APP_NAME;
 
     /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Again" this round */
@@ -1164,7 +1172,9 @@
       /* the size follows the longest part, so a long word still fits on one line */
       $('front-word').style.setProperty('--n', longest(w.word));
       $('front-say-it').textContent = w.sayIt || '';
-      $('front-say').hidden = !canSpeak;
+      $('front-icon').hidden = !canSpeak;
+      $('front-pic').innerHTML = pictureHtml(w);
+      $('front-use').innerHTML = w.examples && w.examples[0] ? marked(w.examples[0]) : '';
       $('deck-count').textContent = 'Card ' + (state.i + 1) + ' of ' + total;
       if (total > 20) dotsEl.firstChild.style.setProperty('--done', (state.i + 1) / total * 100 + '%');
       else [].forEach.call(dotsEl.children, function (li, k) { li.className = k === state.i ? 'is-current' : k < state.i ? 'is-seen' : ''; });
@@ -1188,9 +1198,10 @@
     function longest(word) { return word.split(/[\s-]/).reduce(function (n, p) { return Math.max(n, p.length); }, 5); }
     function part(name, title, inner) { return inner ? '<section class="part part-' + name + '"><h3>' + title + '</h3>' + inner + '</section>' : ''; }
     function list(a) { return a && a.length ? a : null; }
+    function marked(x) { return esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>'); }
     function examplesHtml(w) {
       return list(w.examples) && '<ul class="examples" lang="en-GB">' + w.examples.map(function (x) {
-        return '<li><p>' + esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>') + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</li>';
+        return '<li><p>' + marked(x) + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</li>';
       }).join('') + '</ul>';
     }
     function formsHtml(w) {
@@ -1241,9 +1252,10 @@
       track('card_reveal', { word: currentWord().id, deck: state.deck.id });
       cardEl.classList.remove('is-shut', 'is-entering', 'from-left');
       front.hidden = true;
+      $('front-pic').innerHTML = '';                /* one copy of the drawing at a time: its parts have ids */
       openEl.hidden = false;
+      answers.classList.remove('is-off');           /* before fillCard, which measures the room left for the card */
       fillCard();
-      answers.classList.remove('is-off');
       revealedAt = Date.now();
       openEl.classList.remove('is-flipping');
       void openEl.offsetWidth;
@@ -1266,9 +1278,8 @@
       track('card_answer', { word: id, setting_value: knows ? 'know' : 'still' });
       go(1);
     }
-    /* the answers appear where Reveal was, so the second tap of a double tap must not count as an answer (detail is 0 for the keyboard) */
+    /* the answers appear near where Reveal was, so the second tap of a double tap must not count as an answer (detail is 0 for the keyboard) */
     function tooSoon(e) { return e.detail && Date.now() - revealedAt < 350; }
-    $('reveal-btn').addEventListener('click', reveal);
     $('know-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(true); });
     $('still-btn').addEventListener('click', function (e) { if (!tooSoon(e)) answer(false); });
 
@@ -1481,7 +1492,7 @@
     /* ================= Coach marks =================
        A first-time guided tour on the real screen. Each step lights up the real control, shows a hand doing the gesture,
        and waits for the real action before moving on:
-         1  first card: remember the meaning, then tap Reveal  (waits for the card to open)
+         1  first card: guess the meaning, then tap Reveal  (waits for the card to open)
          2  the two answers: tap one                          (waits for the next card)
          3  slide the card: left for next, right for back      (shows it by moving the card; any tap, slide or answer ends it)
        Step 3 is shown once: seeing it marks the tour done (vb.howto), as do Skip and finishing a deck, and it never
@@ -1551,7 +1562,7 @@
       var isShort = document.documentElement.clientHeight < 480;
       coachStill();
       $('coach-skip').textContent = s === 3 ? 'OK' : 'Skip';
-      $('coach-text').textContent = s === 1 ? 'Try to remember the meaning, then tap \u201cReveal\u201d'
+      $('coach-text').textContent = s === 1 ? 'Guess the meaning, then tap \u201cReveal\u201d'
                                   : s === 2 ? 'Tap \u201cAgain\u201d to practise it more, or \u201cKnow\u201d if you know it'
                                   : (isShort ? 'Slide the card left or right' : 'Slide to move between cards: left for next, right to go back');
       coachTip.className = 'coach-tip' + (isShort ? ' is-compact' : '');
