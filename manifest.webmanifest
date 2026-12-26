@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "My Word Cards",
+  "short_name": "My Word Cards",
+  "description": "Difficult English words as picture cards, with meanings, forms, word families and examples. Explanations in English or Urdu. Works offline.",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#FFC93C",
+  "theme_color": "#FFC93C",
+  "categories": ["education"],
+  "prefer_related_applications": false,
+  "related_applications": [{ "platform": "webapp", "url": "https://msaadtariq.com/vocabularybuilder/manifest.webmanifest" }],
+  "shortcuts": [
+    { "name": "Practise today", "url": "./?open=practise" },
+    { "name": "New words", "url": "./?open=new" },
+    { "name": "All words", "url": "./?open=all" }
+  ],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/phone-card.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "A word card with its picture and meaning" },
+    { "src": "screenshots/phone-home.png", "sizes": "750x1624", "type": "image/png", "form_factor": "narrow", "label": "Home: new words and all words" },
+    { "src": "screenshots/wide-card.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "A word card on a tablet or computer" }
+  ]
+}

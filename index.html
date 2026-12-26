@@ -1,0 +1,1913 @@
+<!doctype html>
+<!--
+  My Word Cards: difficult English words as picture cards, one word per card. An installable, offline-first web app.
+  The words are in words.js, their drawings in pictures.js; this file is the app itself. README.md explains the rest.
+  Every path is relative, so the app works from any folder (it lives at msaadtariq.com/vocabularybuilder/).
+  To rename the app: the <title>, the two app-title tags below, and manifest.webmanifest. The rest follows the <title>.
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <script>
+    /* Opened without the last slash (/vocabularybuilder)? Add it to the address, or every relative path below would point one folder too high. */
+    if (/^https?:$/.test(location.protocol) && !/(\/|\.html)$/.test(location.pathname)) history.replaceState(null, '', location.pathname + '/' + location.search + location.hash);
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>My Word Cards</title>
+  <meta name="description" content="Difficult English words as picture cards, with meanings, forms, word families and examples. Explanations in English or Urdu. Works offline." />
+  <meta name="theme-color" content="#FFC93C" />   <!-- splash yellow; Home sets the page colour once the splash fades -->
+  <meta name="color-scheme" content="light" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="My Word Cards" />
+  <meta name="application-name" content="My Word Cards" />
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    /* Fonts are bundled (SIL Open Font License, see fonts/OFL-*.txt): one variable file per family, Latin set. */
+    @font-face {
+      font-family: "Fredoka";
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+      src: url("fonts/fredoka.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Nunito";
+      font-style: normal;
+      font-weight: 200 1000;
+      font-display: swap;
+      src: url("fonts/nunito.woff2") format("woff2");
+    }
+    /* Urdu explanations: Noto Nastaliq Urdu, Arabic-script letters only, so English words inside Urdu text use Nunito. */
+    @font-face {
+      font-family: "Noto Nastaliq Urdu";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/noto-nastaliq-urdu.woff2") format("woff2");
+      unicode-range: U+20, U+A0, U+600-6FF, U+750-77F, U+8A0-8FF, U+200C-200E, U+FB50-FDFF;
+    }
+
+    /* ===== Launch splash: sunny yellow (same as the manifest background_color, so it follows the phone's own
+       launch screen without a flash), the bobbing book and three bouncing dots. Fades out once Home is ready. ===== */
+    .splash {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
+      background: #FFC93C; color: #1B2559; text-align: center;
+      transition: opacity 320ms ease, visibility 320ms;
+    }
+    .splash.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-mark { width: min(52vw, 220px); height: auto; animation: splash-bob 1.6s ease-in-out infinite; }
+    .splash-name { margin: 0; font-family: "Fredoka", "Nunito", system-ui, sans-serif; font-weight: 600; font-size: clamp(30px, 8.5vw, 46px); line-height: 1.05; }
+    .splash-dots { display: flex; gap: 10px; margin-top: 6px; }
+    .splash-dots i { width: 14px; height: 14px; border-radius: 50%; background: #FF5C93; animation: splash-dot 1s ease-in-out infinite; }
+    .splash-dots i:nth-child(2) { background: #3D8BFF; animation-delay: .15s; }
+    .splash-dots i:nth-child(3) { background: #2FBF71; animation-delay: .3s; }
+    @keyframes splash-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+    @keyframes splash-dot { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
+    @media (prefers-reduced-motion: reduce) { .splash, .splash * { animation: none !important; transition: none !important; } }
+  </style>
+  <style>
+/* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  /* containers */
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  /* stacked information: each piece is its own line — never sibling inline spans */
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  /* media keeps its intrinsic ratio by default; never a distorted or cropped
+     cover by accident. height:auto lets the ratio win over an <img height="…">
+     attribute. Cropping to a uniform box is an explicit opt-in: set --od-ratio
+     AND add .od-media-cover together (per the core rule, only where a crop is
+     deliberate — tile thumbs, decorative fills — never on full-frame content). */
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  /* data text only — authored copy is rewritten to its budget instead */
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }   /* block-level reservation for a shared baseline */
+  .od-nowrap  { white-space: nowrap; }           /* 数字+单位 · 价格+起 · 日期+星期 */
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; } /* CJK labels break at spaces / <wbr> first */
+
+  /* screen skeleton (optional): bars take their own space, the middle scrolls — no padding guessed for chrome */
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  /* horizontal rail: the next item peeks at the edge; trailing room survives overflow */
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+
+    /* ===== App shell: fills the whole screen like a native app, on every device ===== */
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;          /* no pull-to-refresh, no rubber-band on the page */
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    html { background: var(--screen-bg, #F4F8FF); }
+    body { background: var(--screen-bg, #F4F8FF); }
+    .shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      /* keep content clear of notches, rounded corners and the home indicator */
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      overflow: hidden;
+    }
+  </style>
+  <style>
+    /* ===== "Crayon Box" design system ===== */
+    :root {
+      --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+      --font-body: "Nunito", system-ui, -apple-system, sans-serif;
+
+      /* neutrals */
+      --c-ground: #F4F8FF;      /* sky-white page */
+      --c-surface: #FFFFFF;
+      --c-ink: #1B2559;         /* deep navy — all text and icons */
+      --c-ink-soft: #5A6390;
+      --c-ink-shadow: #0E1640;
+      --c-check: #12A05A;
+
+      /* crayon box — vivid fill + deeper "sticker" shade; navy text on every fill */
+      --crayon-tangerine: #FF8A3D;  --crayon-tangerine-deep: #D9661C;
+      --crayon-grass:     #2FBF71;  --crayon-grass-deep:     #1E9655;
+      --crayon-ocean:     #3D8BFF;  --crayon-ocean-deep:     #2466D1;
+      --crayon-berry:     #FF5C93;  --crayon-berry-deep:     #D63A72;
+      --crayon-grape:     #A27BFF;  --crayon-grape-deep:     #7A52E0;
+      --crayon-sun:       #FFC93C;  --crayon-sun-deep:       #E0A410;
+      --crayon-cherry:    #FF5262;  --crayon-cherry-deep:    #D12E40;
+      --crayon-coral:     #FF8C78;  --crayon-coral-deep:     #E0624B;
+      --crayon-teal:      #22C7B8;  --crayon-teal-deep:      #129A8D;
+      --crayon-sky:       #5CCBFF;  --crayon-sky-deep:       #24A3E0;
+      --crayon-lime:      #A9DC3C;  --crayon-lime-deep:      #82B520;
+      --crayon-mint:      #6BE3B6;  --crayon-mint-deep:      #33B888;
+      --crayon-lilac:     #D49DFF;  --crayon-lilac-deep:     #AE6CE8;
+      --crayon-gold:      #FFB020;  --crayon-gold-deep:      #D98A00;
+      --crayon-sand:      #EBC08F;  --crayon-sand-deep:      #C9955A;
+      --crayon-orchid:    #EE8AE6;  --crayon-orchid-deep:    #C95CC0;
+      --crayon-leaf:      #7FD66B;  --crayon-leaf-deep:      #4FAE3A;
+      --crayon-peri:      #8EA4FF;  --crayon-peri-deep:      #5F78E6;
+
+      /* active category (set per screen) */
+      --cat: var(--crayon-ocean);
+      --cat-deep: var(--crayon-ocean-deep);
+
+      /* type scale */
+      --fs-sm: 16px;
+      --fs-md: 18px;
+      --fs-lg: 22px;
+      --fs-xl: 26px;
+      --fs-title: 36px;
+      --fs-word: clamp(38px, 11vw, 48px);
+
+      /* spacing (4/8 rhythm) */
+      --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+      --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+
+      /* shape */
+      --r-md: 16px;
+      --r-lg: 24px;
+      --r-xl: 32px;
+      --r-pill: 999px;
+      --sticker: 0 6px 0;           /* offset of the solid sticker shadow */
+
+      /* motion */
+      --dur-fast: 160ms;
+      --dur-med: 280ms;
+      --ease-out: cubic-bezier(.2,.8,.3,1);
+      --ease-pop: cubic-bezier(.3,1.4,.5,1);
+
+      --round-lg: 76px;
+      --round-md: 56px;
+    }
+
+    html, body, .shell { transition: background-color var(--dur-med) var(--ease-out); }
+
+    .app {
+      width: 100%;
+      max-width: 640px;                   /* phones fill edge to edge; tablets and laptops get a centred column */
+      height: 100%;
+      font-family: var(--font-body);
+      font-size: var(--fs-md);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--c-ink);
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* feel like an app, not a web page: no text selection, no image drag or long-press menus, no double-tap zoom */
+    .app, .sheet { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .app img, .app svg { -webkit-user-drag: none; user-drag: none; }
+    .app button, .sheet button, .sheet input, .sheet label { touch-action: manipulation; }
+    .od-scroll { scrollbar-width: none; }
+    .od-scroll::-webkit-scrollbar { display: none; }
+    .app h1, .app h2, .app p { margin: 0; }
+    :where(.app) button { font: inherit; color: inherit; }
+
+    .app :focus-visible, .sheet :focus-visible { outline: 4px solid var(--c-ink); outline-offset: 4px; }
+    [tabindex="-1"]:focus { outline: none; }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* ---------- round buttons (icon-only, always with accessible names) ---------- */
+    .round {
+      display: inline-grid;
+      place-items: center;
+      width: var(--round-md);
+      height: var(--round-md);
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--c-surface);
+      color: var(--c-ink);
+      box-shadow: 0 4px 0 rgba(14,22,64,.18);
+      cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+    .round .od-icon { --od-icon-size: 28px; }
+    .round.is-lg { width: var(--round-lg); height: var(--round-lg); box-shadow: var(--sticker) rgba(14,22,64,.22); }
+    .round.is-lg .od-icon { --od-icon-size: 36px; }
+    .round.is-ink { background: var(--c-ink); color: #FFFFFF; box-shadow: var(--sticker) var(--c-ink-shadow); }
+    .round:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+    .round:disabled { opacity: .35; cursor: not-allowed; transform: none; box-shadow: none; }
+    @media (hover: hover) {
+      .round:hover:not(:disabled) { transform: translateY(-2px); }
+      .round.is-ink:hover:not(:disabled) { background: #26327A; color: #FFFFFF; }
+    }
+    /* ---------- screens ---------- */
+    .screen { animation: fade-in var(--dur-med) var(--ease-out); }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ---------- home ---------- */
+    .home-body { display: flex; flex-direction: column; padding: var(--sp-5) var(--sp-5) var(--sp-5); }
+    .cat-grid { --od-cols: 2; --od-gap: 16px; list-style: none; margin: auto 0; padding: 0 0 var(--sp-2); row-gap: 20px; }
+    .cat-grid > .is-wide { grid-column: 1 / -1; }
+    .cat-tile {
+      position: relative;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      grid-template-rows: auto 1fr;
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-2) var(--sp-3);
+      border: 0;
+      border-radius: var(--r-lg);
+      background: var(--cat);
+      color: var(--c-ink);
+      box-shadow: var(--sticker) var(--cat-deep);
+      text-align: center;
+      cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+    .cat-tile > * { display: block; }
+    .cat-tile:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--cat-deep); }
+    @media (hover: hover) { .cat-tile:hover { transform: translateY(-3px) rotate(-1deg); } }
+    .cat-thumb { overflow: hidden; border-radius: calc(var(--r-lg) - 6px); background: var(--c-surface); }
+    .cat-thumb img { --od-ratio: 1 / 1; }
+    .cat-thumb svg { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+    .cat-name {
+      align-self: center;
+      font-family: var(--font-display);
+      font-size: var(--fs-lg);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--c-ink);
+    }
+    .cat-count { display: block; font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; }
+    /* Practise today comes first and is twice as wide: picture beside the name */
+    .is-wide .cat-tile { grid-template-columns: 42% 1fr; grid-template-rows: auto; align-items: center; gap: var(--sp-3); padding: var(--sp-2); text-align: left; }
+    .is-wide .cat-name { font-size: var(--fs-xl); }
+    .home-foot { padding-top: var(--sp-8); text-align: center; color: var(--c-ink-soft); font-size: var(--fs-sm); font-weight: 700; }
+    .home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+    .small-pill {
+      display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-5);
+      border: 0; border-radius: var(--r-pill); background: transparent; box-shadow: inset 0 0 0 3px var(--c-ink);
+      font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; cursor: pointer;
+    }
+    :where(.app) .small-pill { color: var(--c-ink); }
+    .small-pill.is-solid { background: var(--c-ink); color: #FFFFFF; box-shadow: none; }
+
+    /* ---------- all words: a list with a search box ---------- */
+    .list-head { padding: var(--sp-3) var(--sp-4) var(--sp-3); }
+    .search { position: relative; margin-top: var(--sp-3); }
+    .search > svg { position: absolute; left: 18px; top: 50%; margin-top: -12px; pointer-events: none; }
+    .search input {
+      display: block; width: 100%; height: 56px; padding: 0 56px 0 52px; border: 3px solid var(--c-ink); border-radius: var(--r-pill);
+      background: var(--c-surface); color: var(--c-ink); font-family: var(--font-body); font-size: var(--fs-md); font-weight: 700;
+      -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
+    }
+    .search input::placeholder { color: var(--c-ink-soft); opacity: 1; }
+    .search input::-webkit-search-cancel-button { display: none; }
+    .search-clear { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+    .list-body { padding: 0 var(--sp-4) var(--sp-8); }
+    .list-letter { position: sticky; top: 0; z-index: 1; margin: 0; padding: var(--sp-2) var(--sp-3) var(--sp-1); background: var(--c-ground); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 700; color: #2466D1; }
+    .list-words { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; gap: var(--sp-2); }
+    .list-word {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: 60px; padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-5);
+      border: 0; border-radius: var(--r-md); background: var(--c-surface); box-shadow: 0 3px 0 #D5E0F5; text-align: left; cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+    .list-word:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+    .list-word strong { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; }
+    .list-none { padding: var(--sp-8) var(--sp-4); text-align: center; color: var(--c-ink-soft); font-weight: 700; }
+
+    /* the kind of word: one colour each, the same in the list, on the card and in the word family */
+    .kind { --k: #E3E9F8; flex: none; display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: var(--k); font-size: 14px; font-weight: 800; line-height: 1.5; }
+    .k-noun { --k: #FFD766; } .k-verb { --k: #8FE0B0; } .k-adjective { --k: #FFB3CB; } .k-adverb { --k: #9BDCFF; }
+
+    /* ---------- a deck ---------- */
+    .deck-head { padding: var(--sp-3) var(--sp-4) var(--sp-2); }
+    .deck-title {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: var(--fs-xl);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--c-ink);
+    }
+    .progress { display: flex; gap: 6px; margin: 0; padding: var(--sp-2) var(--sp-5) 0; list-style: none; }
+    .progress li {
+      flex: 1 1 0;
+      height: 12px;
+      border-radius: var(--r-pill);
+      background: rgba(255,255,255,.4);
+      transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-pop);
+    }
+    .progress li.is-seen { background: var(--c-surface); }
+    .progress li.is-current { background: var(--c-ink); transform: scaleY(1.35); }
+    /* long decks: one bar that fills up instead of a segment for every word */
+    .progress li.is-bar { position: relative; overflow: hidden; }
+    .progress li.is-bar::after { content: ""; position: absolute; inset: 0; width: var(--done); border-radius: inherit; background: var(--c-ink); transition: width var(--dur-med) var(--ease-out); }
+    .ico { display: grid; }
+    .lang-btn { font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1; }
+    .lang-btn .lang-ur { font-size: 17px; line-height: 1; padding-bottom: 6px; }
+
+    .deck-body { display: flex; flex-direction: column; min-height: 0; padding: var(--sp-4) var(--sp-4) var(--sp-6); overflow: hidden; }
+    /* wider than the app's column: this area reaches both window edges, or it would cut off a card being slid (the card itself keeps its width) */
+    @media (min-width: 641px) { .deck-body { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50% + var(--sp-4)); } }
+    /* the card fills the space between header and footer; an open card scrolls inside itself */
+    .card {
+      position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column;
+      border-radius: var(--r-xl); background: var(--c-surface); box-shadow: 0 8px 0 var(--cat-deep);
+      touch-action: pan-y; user-select: none; transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .card.is-shut { cursor: pointer; }      /* before the tap the whole card is one big button */
+    .card.is-dragging { transition: none; cursor: grabbing; }
+    .card.is-dragging * { cursor: grabbing; }
+    .card.is-entering { animation: card-in var(--dur-med) var(--ease-pop); }
+    .card.is-entering.from-left { animation-name: card-in-left; }
+    @keyframes card-in { from { opacity: 0; transform: translateX(32px) rotate(2deg); } to { opacity: 1; transform: none; } }
+    @keyframes card-in-left { from { opacity: 0; transform: translateX(-32px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+    /* before the tap: the word, how to say it, and the ? */
+    .card-front { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-5); padding: var(--sp-5); text-align: center; container-type: inline-size; }
+    .card-front[hidden], .card-open[hidden] { display: none; }
+    .card-open { touch-action: pan-y; }     /* said again here: a scrolling area does not take it from the card, and sideways slides would be lost */
+    .front-word { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; font-size: 44px; font-size: clamp(30px, calc(100cqw / (var(--n) * .58)), 76px); }
+    .front-sound { display: grid; gap: var(--sp-1); }
+    .app .ipa { font-family: system-ui, "Segoe UI", "Noto Sans", sans-serif; font-size: var(--fs-lg); font-weight: 500; line-height: 1.3; }
+    .say-it { font-weight: 800; color: var(--c-ink-soft); letter-spacing: .02em; }
+    .say-icon {
+      display: grid; place-items: center; flex: none; width: var(--round-md); height: var(--round-md); padding: 0; border: 0; border-radius: 50%;
+      background: var(--cat); box-shadow: 0 4px 0 var(--cat-deep); cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+    :where(.app) .say-icon { color: var(--c-ink); }
+    .say-icon .od-icon { --od-icon-size: 28px; }
+    .say-icon.is-sm { width: 44px; height: 44px; box-shadow: 0 3px 0 var(--cat-deep); }
+    .say-icon.is-sm .od-icon { --od-icon-size: 22px; }
+    .say-icon:active, .say-word:active .say-icon { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+    .ask-mark {
+      display: grid; place-items: center; flex: none; width: 84px; height: 84px; margin-top: var(--sp-4); padding: 0; border: 0; border-radius: 50%;
+      background: var(--c-ink); color: #FFFFFF; font-family: var(--font-display); font-size: 50px; font-weight: 700; line-height: 1;
+      box-shadow: var(--sticker) var(--c-ink-shadow); cursor: pointer; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+    .ask-mark:active, .card.is-shut:active .ask-mark { transform: translateY(5px); box-shadow: 0 1px 0 var(--c-ink-shadow); }
+
+    /* after the tap: picture, word and meaning first; the rest by scrolling */
+    .card-open { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3) var(--sp-3) var(--sp-8); border-radius: inherit; }
+    .app .card-open:focus-visible { outline-offset: -4px; }
+    .card-open.is-flipping { animation: flip-in var(--dur-med) var(--ease-pop); transform-origin: 50% 0; }
+    @keyframes flip-in { from { opacity: 0; transform: perspective(900px) rotateX(-40deg); } to { opacity: 1; transform: none; } }
+    .card-media { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 37vh; max-height: 37dvh; border-radius: calc(var(--r-xl) - 10px); background: #EEF3FC; overflow: hidden; }
+    .card-open.has-native .card-media { aspect-ratio: 3 / 2; }      /* two meanings to fit under it */
+    .card-media svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    /* a drawn room runs past the picture's edges, so it fills the whole box */
+    .card-media svg:has(.fk-room) { overflow: visible; }
+    .card-text { padding: var(--sp-2) var(--sp-2) 0; }
+    .say-word { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); width: 100%; padding: var(--sp-1) 0; border: 0; border-radius: var(--r-lg); background: none; cursor: pointer; }
+    :where(.app) .say-word { color: var(--c-ink); }
+    .word { min-width: 0; font-family: var(--font-display); font-size: clamp(30px, 9.6vw, 44px); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
+    .word-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--sp-3); }
+    .app .word-sub .ipa { font-size: var(--fs-md); }
+    .word-note { font-weight: 700; color: var(--c-ink-soft); }
+    .app .meaning { margin-top: var(--sp-2); text-align: center; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: pretty; }
+    .app .also { margin-top: var(--sp-2); text-align: center; font-size: var(--fs-md); line-height: 1.4; color: var(--c-ink-soft); }
+    /* text in the user's own language */
+    .lang-ur { direction: rtl; font-family: "Noto Nastaliq Urdu", "Nunito", "Urdu Typesetting", serif; font-weight: 500; line-height: 2.15; letter-spacing: 0; }
+    .lang-ur bdi { font-family: var(--font-body); font-size: .95em; font-weight: 700; }
+    .app .meaning.lang-ur { margin-top: 6px; font-size: 21px; font-weight: 600; line-height: 2.05; }
+    .app .also.lang-ur { margin-top: 0; font-size: 17px; line-height: 2.1; }
+
+    .sec { margin-top: var(--sp-5); padding: var(--sp-4); border-radius: var(--r-lg); background: #F4F8FF; }
+    .sec h2 { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.2; }
+    .sec h2 .od-icon { --od-icon-size: 24px; }
+    .sec .lang-ur { text-align: right; font-size: 17px; }
+    .sec-remember { background: #FFF3CC; }
+    .sec-watch { background: #FFE8E2; }
+    .examples { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+    .examples li { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--sp-3); align-items: start; }
+    .examples .lang-ur { grid-column: 1 / -1; color: #46507F; }
+    .app mark { padding: 0 5px; margin: 0 -1px; border-radius: 7px; background: #FFDD80; color: inherit; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .forms { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: var(--r-md); background: var(--c-surface); }
+    .forms th, .forms td { width: 50%; padding: 10px var(--sp-4); text-align: left; line-height: 1.3; }
+    .forms tr + tr > * { border-top: 2px solid #E8EFFC; }
+    .forms th { font-weight: 700; color: var(--c-ink-soft); }
+    .forms td { font-family: var(--font-display); font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+    .app .sec-note { margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-soft); }
+
+    /* word family: the word in the middle, its relatives around it, joined by lines in the colour of their kind */
+    .family { position: relative; display: grid; gap: 34px; }
+    .family > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .family-row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-4) var(--sp-2); }
+    .family-hub { position: relative; justify-self: center; max-width: 100%; padding: var(--sp-2) var(--sp-6) 10px; border-radius: var(--r-pill); background: var(--c-ink); color: #FFFFFF; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+    .relative {
+      display: flex; flex-direction: column; align-items: center; flex: 0 1 calc(50% - 4px); min-width: 0; padding: var(--sp-3) var(--sp-2); border: 3px solid var(--k, #C9D3EA); border-radius: var(--r-md); background: var(--c-surface);
+      text-align: center; font-size: var(--fs-sm); line-height: 1.35; cursor: pointer;
+    }
+    :where(.app) .relative { color: var(--c-ink); }
+    .relative:only-child { flex-basis: 75%; }
+    .relative:active { transform: translateY(2px); }
+    .relative > span { display: block; }
+    .relative .kind { display: inline-block; }
+    .relative-word { margin: 4px 0 2px; font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+    .relative-plural { margin-top: 2px; font-weight: 800; color: var(--c-ink-soft); }
+    .app .relative .lang-ur { text-align: center; font-size: 16px; line-height: 2; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+    .chips li { padding: 6px 14px; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: inset 0 0 0 2px var(--chip, #C9D3EA); font-weight: 700; line-height: 1.35; }
+    .chip-row + .chip-row { margin-top: var(--sp-4); }
+    .app .chip-row h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 800; color: var(--c-ink-soft); }
+    .is-similar { --chip: #6BD79A; } .is-opposite { --chip: #FF9C8A; }
+
+    /* there is more below: a tab on the card's lower edge, so it never covers the meaning. Gone as soon as the card is scrolled */
+    .card-more {
+      position: absolute; left: 50%; bottom: -22px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 18px; transform: translateX(-50%);
+      border: 0; border-radius: var(--r-pill); background: var(--c-surface); box-shadow: inset 0 0 0 3px var(--c-ink); font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
+      transition: opacity .2s ease, visibility 0s;
+    }
+    :where(.app) .card-more { color: var(--c-ink); }
+    .card-more::after { content: ""; position: absolute; inset: -6px -12px; }      /* easier to hit than it looks */
+    .card-more.is-gone { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
+
+    /* the two answers. They keep their place while hidden, so nothing jumps */
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-5); transition: opacity .2s ease; }
+    .answers.is-off { visibility: hidden; opacity: 0; }
+    .answer-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 64px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill);
+      background: var(--c-surface); box-shadow: var(--sticker) rgba(14,22,64,.22); font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.1; cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    }
+    :where(.app) .answer-btn { color: var(--c-ink); }
+    .answer-btn.is-know { background: var(--c-ink); color: #FFFFFF; box-shadow: var(--sticker) var(--c-ink-shadow); }
+    .answer-btn .od-icon { --od-icon-size: 24px; }
+    .answer-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(14,22,64,.3); }
+    @media (max-width: 359px) { .answer-btn { font-size: 16px; } .answer-btn .od-icon { --od-icon-size: 20px; } }
+
+    /* ---------- done ---------- */
+    .done-body { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding: var(--sp-8) var(--sp-6); text-align: center; }
+    .done-body > :first-child { margin-top: auto; }
+    .done-body > :last-child { margin-bottom: auto; }
+    .done-mark {
+      display: grid;
+      place-items: center;
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      background: var(--c-surface);
+      color: var(--c-check);
+      box-shadow: 0 8px 0 var(--cat-deep);
+      animation: pop var(--dur-med) var(--ease-pop);
+    }
+    .done-mark .od-icon { --od-icon-size: 80px; }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+    .done-title { font-family: var(--font-display); font-size: var(--fs-title); font-weight: 700; line-height: 1.1; color: var(--c-ink); }
+    /* another deck, as a big tile: one tap opens it */
+    .done-body > .round { flex: none; }
+    .done-next { flex: none; width: min(220px, 60vw); height: auto; margin-top: var(--sp-2); }
+    /* two choices side by side: the words still being learned, and another deck */
+    .done-choices { display: flex; justify-content: center; gap: var(--sp-4); width: 100%; }
+    .done-choices.is-two .done-next { width: min(170px, calc((100% - var(--sp-4)) / 2)); }
+    /* Get-the-app hint: quiet, below the Home button, so the tiles stay the big targets */
+    .done-install {
+      display: flex; align-items: center; gap: var(--sp-3);
+      width: min(340px, 100%); padding: var(--sp-2);
+      border: 0; border-radius: var(--r-xl); background: rgba(255,255,255,.92); color: var(--c-ink);
+      font-family: var(--font-body); text-align: left; cursor: pointer;
+      box-shadow: 0 4px 0 rgba(14,22,64,.12);
+      animation: sheet-in var(--dur-med) var(--ease-pop) .6s both;
+    }
+    .done-install[hidden] { display: none; }
+    .done-install img { flex: none; border-radius: 12px; }
+    .done-install-text { flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.25; }
+    .done-install-text strong { font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; }
+    .done-install-text span { font-size: var(--fs-sm); font-weight: 700; opacity: .7; }
+    .done-install-go {
+      flex: none; padding: 10px 18px; border-radius: var(--r-pill); background: var(--c-ink); color: #FFFFFF;
+      font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600;
+    }
+    /* while the hint is hidden, the Home button is the last thing shown, so it keeps the bottom margin that centres the column */
+    .done-body > :has(+ .done-install[hidden]) { margin-bottom: auto; }
+    /* ---------- install popup (asks again now and then until installed) ---------- */
+    .sheet {
+      width: min(400px, calc(100vw - 32px));
+      margin: auto auto calc(16px + env(safe-area-inset-bottom, 0px));
+      padding: var(--sp-6) var(--sp-5) var(--sp-5);
+      border: 0;
+      border-radius: var(--r-xl);
+      background: var(--c-surface);
+      color: var(--c-ink);
+      font-family: var(--font-body);
+      text-align: center;
+      box-shadow: 0 8px 0 rgba(14,22,64,.2), 0 24px 64px rgba(14,22,64,.3);
+    }
+    .sheet[open] { animation: sheet-in var(--dur-med) var(--ease-pop); }
+    @keyframes sheet-in { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+    .sheet::backdrop { background: rgba(14,22,64,.45); }
+    .sheet img { display: block; margin: 0 auto var(--sp-3); border-radius: 18px; box-shadow: 0 4px 0 rgba(14,22,64,.12); }
+    .install-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; line-height: 1.2; }
+    .install-text { margin: var(--sp-2) 0 var(--sp-5); font-size: var(--fs-md); font-weight: 700; line-height: 1.4; opacity: .75; }
+    .install-actions { display: flex; gap: var(--sp-3); }
+    .install-actions button {
+      flex: 1 1 0; min-height: 52px; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill);
+      font-family: var(--font-display); font-size: var(--fs-md); font-weight: 600; cursor: pointer;
+    }
+    .install-actions button[hidden] { display: none; }
+    .install-later { background: #EEF3FC; color: var(--c-ink); }
+    .install-go { background: var(--c-ink); color: #FFFFFF; }
+    /* ---------- language popup ---------- */
+    .lang-list { display: grid; gap: var(--sp-3); }
+    .lang-option {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 68px; padding: 0 var(--sp-5); border: 3px solid #D5DFF3; border-radius: var(--r-lg);
+      background: var(--c-surface); color: var(--c-ink); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; text-align: left; cursor: pointer;
+    }
+    .lang-option .lang-ur { font-size: 24px; line-height: 1.9; }
+    .lang-option[aria-pressed="true"] { border-color: var(--c-ink); background: #FFF3CC; }
+
+    /* ---------- phone turned sideways: picture on the left, the words scroll beside it ---------- */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app { max-width: 900px; }
+      .home-body { padding-block: var(--sp-3); }
+      .cat-grid { --od-cols: 3; }
+      .cat-grid.has-wide { --od-cols: 4; }
+      .cat-grid > .is-wide { grid-column: span 2; }
+      .cat-grid .cat-thumb svg { aspect-ratio: auto; height: min(150px, 38vh); }
+      .is-wide .cat-tile { grid-template-columns: 1fr 1fr; }
+      .home-foot { padding-top: var(--sp-4); }
+      .list-head { display: flex; align-items: center; gap: var(--sp-4); padding-block: var(--sp-2); }
+      .list-head > .od-row { flex: none; }
+      .list-head .deck-title { flex: none; }
+      .list-head .od-spacer { display: none; }
+      .search { flex: 1; margin-top: 0; }
+      .search input { height: 48px; } .search-clear { top: 2px; }
+      .deck-head { padding-block: var(--sp-2) 0; }
+      .deck-head .round { width: 44px; height: 44px; }
+      .deck-title { font-size: var(--fs-lg); }
+      .progress { padding-top: var(--sp-1); }
+      .deck-body { padding-block: var(--sp-2) 14px; }
+      .card-front { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-1) var(--sp-6); padding: var(--sp-3) var(--sp-8); align-content: center; }
+      .front-word { font-size: clamp(30px, calc(60cqw / (var(--n) * .58)), 68px); }
+      .card-front .front-sound { grid-row: 2; }
+      .card-front > .say-icon { grid-row: 1 / 3; grid-column: 2; }
+      .card-front > .ask-mark { grid-row: 1 / 3; grid-column: 3; margin: 0; }
+      .card-open { display: flex; align-items: flex-start; gap: var(--sp-3); padding: 0 var(--sp-3) 0 var(--sp-2); }
+      .card-media { position: sticky; top: var(--sp-2); flex: 0 0 43%; width: auto; aspect-ratio: auto; height: calc(100% - 2 * var(--sp-2)); max-height: none; margin: var(--sp-2) 0; }
+      .card-text { flex: 1; min-width: 0; padding-bottom: var(--sp-10); }
+      .word { font-size: 32px; }
+      .app .meaning { font-size: var(--fs-md); }
+      .app .meaning.lang-ur { margin-top: 0; font-size: 18px; }
+      .card-more { bottom: -14px; height: 30px; }
+      .answers { padding-block: var(--sp-1) var(--sp-3); }
+      .answer-btn { min-height: 48px; }
+      /* sideways Done: no big tick (the words say it), smaller tiles, so it all fits */
+      .done-body { flex-flow: row wrap; justify-content: center; align-content: safe center; gap: var(--sp-3) var(--sp-4); padding-block: var(--sp-3); }
+      .done-body > :first-child, .done-body > :last-child { margin-block: 0; }
+      .done-title { width: 100%; }
+      .done-mark { display: none; }
+      .done-title { font-size: var(--fs-xl); }
+      .done-next, .done-choices.is-two .done-next { width: 150px; margin-top: 0; }
+      .done-next .cat-name { font-size: var(--fs-md); }
+      .done-body .round.is-lg { width: 60px; height: 60px; }
+    }
+
+    /* ---------- coach marks (first time only) ----------
+       A short guided tour on the real screen, one step at a time, and each step waits for the real action.
+       The layer never blocks touches (only Skip is pressable), so the real controls underneath just work. */
+    .coach { position: fixed; inset: 0; z-index: 60; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .25s ease, visibility 0s .25s; }
+    .coach.is-on { visibility: visible; opacity: 1; transition: opacity .25s ease; }
+    .coach-spot {
+      position: absolute; border-radius: 40px; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 100vmax rgba(14,22,64,.6);
+      transition: left .35s var(--ease-out), top .35s var(--ease-out), width .35s var(--ease-out), height .35s var(--ease-out), border-radius .35s var(--ease-out);
+    }
+    .coach.no-anim .coach-spot { transition: none; }
+    .coach.is-light .coach-spot { box-shadow: none; }
+    .coach-tip {
+      position: absolute; padding: var(--sp-3) var(--sp-4) var(--sp-2); border-radius: 20px; background: var(--c-ink); color: #FFFFFF;
+      font-family: var(--font-body); box-shadow: 0 6px 0 rgba(14,22,64,.35); pointer-events: none;
+    }
+    .coach-tip::after { content: ""; position: absolute; left: var(--tail-x, 50%); width: 0; height: 0; margin-left: -9px; border: 9px solid transparent; display: none; }
+    .coach-tip.is-below::after { display: block; top: -17px; border-bottom-color: var(--c-ink); }
+    .coach-tip.is-above::after { display: block; bottom: -17px; border-top-color: var(--c-ink); }
+    .coach-tip.is-right::after { display: block; left: -17px; top: var(--tail-y, 50%); margin: -9px 0 0; border-right-color: var(--c-ink); }
+    .coach-tip.is-left::after { display: block; left: auto; right: -17px; top: var(--tail-y, 50%); margin: -9px 0 0; border-left-color: var(--c-ink); }
+    /* short screens (a phone on its side): text and Skip share one row, so the bubble is low and fits */
+    .coach-tip.is-compact { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-1) 0 var(--sp-4); }
+    .is-compact .coach-text { flex: 1; font-size: var(--fs-sm); }
+    .is-compact .coach-foot { margin: 0; }
+    .is-compact .coach-count { display: none; }
+    .coach-text { margin: 0; font-size: var(--fs-md); font-weight: 800; line-height: 1.3; }
+    .coach-foot { display: flex; align-items: center; justify-content: space-between; margin-top: var(--sp-1); }
+    .coach-count { font-size: 14px; font-weight: 700; opacity: .7; }
+    .coach-skip { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: none; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; cursor: pointer; pointer-events: auto; }
+    .coach-hand { position: absolute; z-index: 2; width: 42px; height: 54px; filter: drop-shadow(0 3px 3px rgba(14,22,64,.4)); }
+    .coach-ring { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 5px solid #FFFFFF; border-radius: 50%; opacity: 0; }
+    .coach.is-tap .coach-hand { animation: coach-tap 2.4s ease-in-out infinite; }
+    .coach.is-tap .coach-ring { animation: coach-ring 2.4s ease-out infinite; }
+    .coach.is-swipe .coach-ring { display: none; }
+    /* step 3 shows the slide itself: the finger presses the card and drags it, and the card and its light go along,
+       first to the left (next) and then to the right (back). The arrow on that side lights up. --sw is how far. */
+    .coach.is-demo .coach-hand { animation: coach-swipe 4.6s ease-in-out infinite; }
+    .coach.is-demo .coach-spot, .card.is-demo { animation: coach-drag 4.6s ease-in-out infinite; }
+    .coach-arrow {
+      position: absolute; z-index: 1; display: none; width: 56px; height: 56px; margin-top: -28px; border: 4px solid #FFFFFF; border-radius: 50%;
+      background: var(--c-ink); color: #FFFFFF; box-shadow: 0 4px 10px rgba(14,22,64,.35);
+    }
+    .coach-arrow svg { display: block; width: 100%; height: 100%; }
+    .coach.is-swipe .coach-arrow { display: block; }
+    .coach.is-demo .coach-arrow.is-next { animation: coach-arrow-next 4.6s ease-in-out infinite; }
+    .coach.is-demo .coach-arrow.is-prev { animation: coach-arrow-prev 4.6s ease-in-out infinite; }
+    @keyframes coach-tap {
+      0% { opacity: 0; transform: translate(24px, 32px); } 14% { opacity: 1; transform: translate(24px, 32px); }
+      40% { opacity: 1; transform: translate(0, 0); } 48% { transform: translate(0, 5px) scale(.92); }
+      58% { transform: translate(0, 0) scale(1); } 86% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0); }
+    }
+    @keyframes coach-ring { 0%, 44% { opacity: 0; transform: scale(.3); } 48% { opacity: .95; } 80%, 100% { opacity: 0; transform: scale(1.25); } }
+    @keyframes coach-swipe {
+      0% { opacity: 0; transform: translateX(0); } 6% { opacity: 1; transform: translateX(0); }
+      12% { transform: translateX(0) scale(.88); } 32%, 38% { opacity: 1; transform: translateX(calc(var(--sw) * -1)) scale(.88); }
+      45% { opacity: 0; transform: translateX(calc(var(--sw) * -1)); }
+      50% { opacity: 0; transform: translateX(0); } 56% { opacity: 1; transform: translateX(0); }
+      62% { transform: translateX(0) scale(.88); } 82%, 88% { opacity: 1; transform: translateX(var(--sw)) scale(.88); }
+      95%, 100% { opacity: 0; transform: translateX(var(--sw)); }
+    }
+    @keyframes coach-drag {   /* the same timing as the hand, so the card stays under the finger */
+      0%, 12% { transform: none; } 32%, 38% { transform: translateX(calc(var(--sw) * -1)) rotate(-3deg); }
+      48%, 62% { transform: none; } 82%, 88% { transform: translateX(var(--sw)) rotate(3deg); } 98%, 100% { transform: none; }
+    }
+    @keyframes coach-arrow-next {
+      0%, 8% { opacity: .4; transform: none; } 14% { opacity: 1; } 32%, 38% { opacity: 1; transform: translateX(-8px) scale(1.15); }
+      48%, 100% { opacity: .4; transform: none; }
+    }
+    @keyframes coach-arrow-prev {
+      0%, 58% { opacity: .4; transform: none; } 64% { opacity: 1; } 82%, 88% { opacity: 1; transform: translateX(8px) scale(1.15); }
+      98%, 100% { opacity: .4; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .coach, .coach *, .coach-spot { animation: none !important; transition: none !important; }
+      .coach-ring { opacity: .9; transform: scale(.75); }
+    }
+
+    /* ---------- system reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      html, body, .shell, .app *, .app *::before, .app *::after, .sheet, .sheet * { animation: none !important; transition: none !important; }
+    }
+  </style>
+  <!-- Google Analytics: this app's own property. Only on the live site, so previews and tests are never counted.
+       It loads on its own, after the page; blocked or offline, nothing in the app changes. -->
+  <script>
+    window.GA_ID = 'G-99PCLQTB0Q';
+    window.ANALYTICS_ON = /^(www\.)?msaadtariq\.com$/.test(location.hostname);
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    if (window.ANALYTICS_ON) {
+      var gaScript = document.createElement('script');
+      gaScript.async = true; gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.GA_ID;
+      document.head.appendChild(gaScript);
+      gtag('js', new Date());
+      gtag('config', window.GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false, transport_type: 'beacon' });
+    }
+  </script>
+</head>
+<body>
+      <!-- Launch splash (decorative): removed by the script once Home is drawn and the fonts are in -->
+      <div class="splash" id="splash" aria-hidden="true">
+        <svg class="splash-mark" viewBox="26 40 188 116" width="188" height="116"><g transform="translate(120 96)"><clipPath id="bk1"><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z"/></clipPath><g clip-path="url(#bk1)"><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="#3375d6"/><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="#3D8BFF" transform="translate(-4 -4)"/></g><path d="M-86 -38Q-86 -46 -78 -46H78Q86 -46 86 -38V44Q86 50 78 50H-78Q-86 50 -86 44Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="bk2"><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z"/></clipPath><g clip-path="url(#bk2)"><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="#d6d6d6"/><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="#FFFFFF" transform="translate(4 -3)"/></g><path d="M0 -36Q-34 -58 -76 -44V36Q-34 24 0 42Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="bk3"><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z"/></clipPath><g clip-path="url(#bk3)"><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="#d6d6d6"/><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="#FFFFFF" transform="translate(-5 -3)"/></g><path d="M0 -36Q34 -58 76 -44V36Q34 24 0 42Z" fill="none" stroke="#1B2559" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-60 -24Q-38 -30 -18 -20M-60 -6Q-38 -12 -18 -2M-60 12Q-38 6 -18 16" fill="none" stroke="#B9C3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 -24Q38 -30 18 -20M60 -6Q38 -12 18 -2M60 12Q38 6 18 16" fill="none" stroke="#B9C3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <p class="splash-name" id="splash-name"></p>
+        <div class="splash-dots"><i></i><i></i><i></i></div>
+      </div>
+      <script>document.getElementById('splash-name').textContent = document.title;</script>
+      <noscript>
+        <style>.splash { display: none; }</style>
+        <p style="padding: 24px; font: 700 18px/1.5 Nunito, system-ui, sans-serif; color: #1B2559;">This app shows English words as picture cards. Please turn on JavaScript to use it.</p>
+      </noscript>
+      <main class="shell" id="shell">
+        <div class="app" id="app">
+
+          <!-- Home -->
+          <section class="screen od-screen" id="screen-home" aria-labelledby="home-title">
+            <header><h1 class="visually-hidden" id="home-title" tabindex="-1"></h1></header>
+            <div class="od-scroll home-body">
+              <ul class="cat-grid od-grid" id="tiles"></ul>
+              <footer class="home-foot">
+                <div class="home-actions">
+                  <button type="button" class="small-pill" id="home-lang"></button>
+                  <!-- Always-there way to get the app, for anyone who missed or skipped the popup (hidden once installed) -->
+                  <button type="button" class="small-pill is-solid" id="home-install">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                    Get the app
+                  </button>
+                </div>
+              </footer>
+            </div>
+            <div></div>
+          </section>
+
+          <!-- All words -->
+          <section class="screen od-screen" id="screen-list" aria-labelledby="list-title" hidden>
+            <header class="list-head">
+              <div class="od-row">
+                <button type="button" class="round od-fixed" id="list-home" aria-label="Home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
+                <h1 class="deck-title od-fill" id="list-title" tabindex="-1">All words</h1>
+                <span class="od-spacer" style="width: var(--round-md)"></span>
+              </div>
+              <div class="search">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>
+                <input type="search" id="search" placeholder="Search" aria-label="Search words" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+                <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+              </div>
+            </header>
+            <div class="od-scroll list-body" id="list-body"></div>
+            <p class="visually-hidden" id="list-count" role="status"></p>
+          </section>
+
+          <!-- A deck, one card at a time -->
+          <section class="screen od-screen" id="screen-deck" aria-labelledby="deck-title" hidden>
+            <header>
+              <div class="deck-head od-row">
+                <button type="button" class="round od-fixed" id="deck-back" aria-label="Home">
+                  <span class="ico" id="deck-back-home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span><span class="ico" id="deck-back-list" hidden><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
+                </button>
+                <h1 class="deck-title od-fill" id="deck-title" tabindex="-1"></h1>
+                <button type="button" class="round od-fixed lang-btn" id="deck-lang"></button>
+                <p class="visually-hidden" id="deck-count" aria-live="polite"></p>   <!-- the progress bar shows this on screen -->
+              </div>
+              <ol class="progress" id="deck-dots" aria-hidden="true"></ol>
+            </header>
+
+            <div class="deck-body">
+              <article class="card is-shut" id="card" aria-roledescription="word card">
+                <div class="card-front" id="card-front">
+                  <h2 class="front-word" id="front-word" lang="en-GB"></h2>
+                  <div class="front-sound">
+                    <p class="ipa" id="front-ipa"></p>
+                    <p class="say-it" id="front-say-it"></p>
+                  </div>
+                  <button type="button" class="say-icon" id="front-say" aria-label="Hear the word"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+                  <button type="button" class="ask-mark" id="ask-btn" aria-label="Show the meaning">?</button>
+                </div>
+                <div class="card-open od-scroll" id="card-open" tabindex="0" role="region" hidden></div>
+                <button type="button" class="card-more is-gone" id="card-more">More <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+              </article>
+            </div>
+
+            <footer class="answers is-off" id="answers">
+              <button type="button" class="answer-btn" id="still-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Still learning</button>
+              <button type="button" class="answer-btn is-know" id="know-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> I know it</button>
+            </footer>
+          </section>
+
+          <!-- Done -->
+          <section class="screen od-screen" id="screen-done" aria-labelledby="done-title" hidden>
+            <div></div>
+            <div class="od-scroll done-body">
+              <div class="done-mark" aria-hidden="true"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+              <h1 class="done-title" id="done-title" tabindex="-1">All done!</h1>
+              <!-- up to two choices: this round's "Still learning" words again, and another deck -->
+              <div class="done-choices">
+                <button type="button" class="cat-tile done-next" id="done-again" hidden></button>
+                <button type="button" class="cat-tile done-next" id="done-other"></button>
+              </div>
+              <button type="button" class="round is-lg" id="done-home" aria-label="Home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
+              <!-- Get the app, at a calm moment; only while the app is not installed (see "Install popup" in the script) -->
+              <button type="button" class="done-install" id="done-install" hidden>
+                <img src="icons/icon-192.png" width="44" height="44" alt="" />
+                <span class="done-install-text"><strong>Get the app</strong><span>Full screen, offline</span></span>
+                <span class="done-install-go" id="done-install-go" aria-hidden="true">Install</span>
+              </button>
+            </div>
+            <div></div>
+          </section>
+        </div>
+
+        <!-- Language popup: opens by itself on the first visit, then from Home or the button above a card -->
+        <dialog class="sheet" id="lang-sheet" aria-labelledby="lang-title" aria-describedby="lang-text">
+          <h2 class="install-title" id="lang-title" tabindex="-1" autofocus>Explain words in</h2>
+          <p class="install-text" id="lang-text">The words stay in English. You can change this at any time.</p>
+          <div class="lang-list" id="lang-list"></div>
+        </dialog>
+        <!-- Install popup: on Home or from the Done hint, at most once a visit, only while the app is not installed -->
+        <dialog class="sheet" id="install-sheet" aria-labelledby="install-title" aria-describedby="install-text">
+          <img src="icons/icon-192.png" width="72" height="72" alt="" />
+          <h2 class="install-title" id="install-title">Get the app</h2>
+          <p class="install-text" id="install-text"></p>
+          <div class="install-actions">
+            <button type="button" class="install-later" id="install-later">Not now</button>
+            <button type="button" class="install-go" id="install-go">Install</button>
+          </div>
+        </dialog>
+        <!-- Coach marks: a first-time guided tour drawn over the real screen (see "Coach marks" in the script) -->
+        <div class="coach" id="coach">
+          <div class="coach-spot" id="coach-spot"></div>
+          <span class="coach-ring" id="coach-ring"></span>
+          <span class="coach-arrow is-next" id="coach-next" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12H7M11.5 6.5 6 12l5.5 5.5"/></svg></span>
+          <span class="coach-arrow is-prev" id="coach-prev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h11M12.5 6.5 18 12l-5.5 5.5"/></svg></span>
+          <svg class="coach-hand" id="coach-hand" viewBox="0 0 28 36" aria-hidden="true"><path d="M8 18V5.5a3.5 3.5 0 0 1 7 0V14a3 3 0 0 1 6 0v1a2.8 2.8 0 0 1 5.6 0V25q0 8-7.6 8h-7Q6 33 3.5 26.5L2.5 21.5A2.6 2.6 0 0 1 7.5 20L8 21Z" fill="#FFFFFF" stroke="#1B2559" stroke-width="2" stroke-linejoin="round"/></svg>
+          <div class="coach-tip" id="coach-tip" role="status">
+            <p class="coach-text" id="coach-text"></p>
+            <div class="coach-foot"><span class="coach-count" id="coach-count"></span><button type="button" class="coach-skip" id="coach-skip">Skip</button></div>
+          </div>
+        </div>
+      </main>
+
+  <script src="words.js"></script>
+  <script src="pictures.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ================= The words ================= */
+    var LANGS = window.VOCAB_LANGUAGES || [{ id: 'en', name: 'English only', short: 'EN', dir: 'ltr' }];
+    var byId = {};
+    var WORDS = (window.VOCAB_WORDS || []).filter(function (w) {
+      if (!w || !w.id || !w.word || byId[w.id]) return false;
+      byId[w.id] = w;
+      return true;
+    }).sort(function (a, b) { return a.word.localeCompare(b.word, 'en', { sensitivity: 'base' }); });
+    var LAST_BATCH = WORDS.reduce(function (n, w) { return Math.max(n, w.batch || 0); }, 0);
+
+    /* The decks. Each has its own crayon colour and a drawing for its tile (TILE_ART in pictures.js). */
+    var DECKS = {
+      practise: { id: 'practise', name: 'Practise today', crayon: 'grass', art: 'practise', words: dueWords },
+      fresh: { id: 'fresh', name: 'New words', crayon: 'sun', art: 'fresh', words: function () { return (window.VOCAB_WORDS || []).filter(function (w) { return byId[w.id] === w && (w.batch || 0) === LAST_BATCH; }); } },
+      all: { id: 'all', name: 'All words', crayon: 'ocean', art: 'all', words: function () { return WORDS; } },
+      again: { id: 'again', name: 'Still learning', crayon: 'coral', art: 'again', words: function () { return state.still.map(function (id) { return byId[id]; }); } }
+    };
+
+    /* ================= Storage (falls back to memory) =================
+       vb.lang      the language for explanations
+       vb.progress  { word id: { step, due, last } }: see "When a word comes back"
+       vb.howto, vb.installAsks, vb.installHave: the coach marks and the install popup */
+    var memory = {};
+    var store = {
+      get: function (k, fallback) {
+        try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
+        catch (e) { return k in memory ? memory[k] : fallback; }
+      },
+      set: function (k, v) {
+        memory[k] = v;
+        try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* preview may block storage */ }
+      }
+    };
+    /* Anonymous usage events only. Never throws, so the app works the same with it blocked or offline. */
+    function track(name, params) {
+      try { if (window.ANALYTICS_ON) window.gtag('event', name, params || {}); } catch (e) { /* analytics unavailable */ }
+    }
+
+    /* ================= When a word comes back =================
+       "I know it" brings a word back after 1 day, then 3, 7, 14 and 30 (and every 30 from then on).
+       "Still learning" puts it back to 1 day. step is the word's place in STEPS; due is a local day number.
+       "I know it" moves a word on only when it is due (or new), so going through a deck twice in a day changes nothing. */
+    var STEPS = [1, 3, 7, 14, 30];
+    var progress = store.get('vb.progress', {});
+    if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};
+    function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+    function saveAnswer(id, knows) {
+      var p = progress[id], now = today();
+      if (!knows) p = { step: 0, due: now + STEPS[0] };
+      else if (!p) p = { step: 0, due: now + STEPS[0] };
+      else if (p.due <= now) { var s = Math.min((p.step || 0) + 1, STEPS.length - 1); p = { step: s, due: now + STEPS[s] }; }
+      p.last = knows ? 'know' : 'still';
+      progress[id] = p;
+      store.set('vb.progress', progress);
+    }
+    function dueWords() {
+      var now = today();
+      return WORDS.filter(function (w) { return progress[w.id] && progress[w.id].due <= now; })
+        .sort(function (a, b) { return progress[a.id].due - progress[b.id].due; });
+    }
+
+    /* ================= Elements ================= */
+    function $(id) { return document.getElementById(id); }
+    var APP_NAME = document.title;
+    var app = $('app');
+    var rootEl = document.documentElement;
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    var screens = { home: $('screen-home'), list: $('screen-list'), deck: $('screen-deck'), done: $('screen-done') };
+    var cardEl = $('card'), front = $('card-front'), openEl = $('card-open'), moreBtn = $('card-more'), answers = $('answers');
+    var dotsEl = $('deck-dots');
+    var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
+    var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+    var SOUND = $('front-say').innerHTML;
+    $('home-title').textContent = APP_NAME;
+
+    /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Still learning" this round */
+    var state = { deck: null, words: [], i: 0, revealed: false, still: [], parent: 'home' };
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function words(n) { return n + (n === 1 ? ' word' : ' words'); }
+    function crayonVars(d) { return '--cat:var(--crayon-' + d.crayon + ');--cat-deep:var(--crayon-' + d.crayon + '-deep)'; }
+
+    /* The deck's colour fills the whole screen, and the phone's own status bar takes the same colour (theme-color). */
+    var GROUND = '#F4F8FF';
+    function setTheme(cat) {
+      if (cat) {
+        app.style.setProperty('--cat', 'var(--crayon-' + cat.crayon + ')');
+        app.style.setProperty('--cat-deep', 'var(--crayon-' + cat.crayon + '-deep)');
+        rootEl.style.setProperty('--screen-bg', 'var(--crayon-' + cat.crayon + ')');
+        var hex = getComputedStyle(rootEl).getPropertyValue('--crayon-' + cat.crayon).trim();
+        themeMeta.setAttribute('content', hex || GROUND);
+      } else {
+        app.style.removeProperty('--cat');
+        app.style.removeProperty('--cat-deep');
+        rootEl.style.removeProperty('--screen-bg');
+        themeMeta.setAttribute('content', GROUND);
+      }
+    }
+    /* ================= Language for explanations ================= */
+    var langId = store.get('vb.lang', null);
+    function lang() { return LANGS.filter(function (l) { return l.id === langId; })[0] || LANGS[0]; }
+    function langLabel(l, text) { return l.id === 'en' ? esc(text) : '<span class="lang-' + l.id + '" lang="' + l.id + '">' + esc(text) + '</span>'; }
+    /* text in the user's language; English words inside it keep their own direction and font. '' in English mode or when there is none */
+    function native(text, tag, cls) {
+      var l = lang();
+      if (l.id === 'en' || !text) return '';
+      var html = String(text).split(/(“[A-Za-z][^”]*”|[A-Za-z]+(?:[ '’-][A-Za-z]+)*)/).map(function (part, k) {
+        return k % 2 ? '<bdi lang="en" dir="ltr">' + esc(part) + '</bdi>' : esc(part);
+      }).join('');
+      return '<' + tag + ' class="' + (cls ? cls + ' ' : '') + 'lang-' + l.id + '" lang="' + l.id + '" dir="' + l.dir + '">' + html + '</' + tag + '>';
+    }
+    /* an explanation: in the user's language when there is one, otherwise in English */
+    function explain(en, own, tag, cls) { return native(own, tag, cls) || (en ? '<' + tag + (cls ? ' class="' + cls + '"' : '') + '>' + esc(en) + '</' + tag + '>' : ''); }
+    function renderLang() {
+      var l = lang();
+      $('deck-lang').innerHTML = langLabel(l, l.short);
+      $('deck-lang').setAttribute('aria-label', 'Explanations: ' + l.name + '. Change language');
+      $('home-lang').innerHTML = 'Explanations: ' + esc(l.id === 'en' ? 'English' : l.name);
+      $('lang-list').innerHTML = LANGS.map(function (o) {
+        return '<button type="button" class="lang-option" data-lang="' + o.id + '" aria-pressed="' + (o.id === langId) + '"><span>' + esc(o.name) + '</span>' + (o.own ? langLabel(o, o.own) : '') + '</button>';
+      }).join('');
+    }
+    function openLang() { if (dialogOpen()) return; stopSpeech(); langSheet.showModal ? langSheet.showModal() : langSheet.setAttribute('open', ''); }
+    function setLang(id) {
+      var changed = id !== langId;
+      langId = id;
+      store.set('vb.lang', id);
+      renderLang();
+      if (changed) track('language', { setting_value: id });
+      if (current === 'deck' && state.revealed) { var y = openEl.scrollTop; fillCard(); openEl.scrollTop = y; }
+    }
+    function closeLang() {
+      if (!langId) setLang('en');          /* closed without choosing: English, and it does not ask again */
+      if (langSheet.hasAttribute('open')) { langSheet.close ? langSheet.close() : langSheet.removeAttribute('open'); }
+    }
+    $('home-lang').addEventListener('click', openLang);
+    $('deck-lang').addEventListener('click', openLang);
+    $('lang-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lang]');
+      if (b) { setLang(b.getAttribute('data-lang')); closeLang(); }
+    });
+    langSheet.addEventListener('cancel', function (e) { e.preventDefault(); closeLang(); });
+    langSheet.addEventListener('click', function (e) { if (e.target === langSheet) closeLang(); });
+
+    /* ================= Screens ================= */
+    var current = 'home';
+    var scrolls = { home: 0, list: 0 };   /* like a native app, Home and the list come back where you left them */
+    function showScreen(name, focusEl) {
+      if (name !== current) track('screen_view', { screen_name: name === 'home' ? 'Home' : name === 'list' ? 'All words' : (name === 'done' ? 'Finished: ' : 'Deck: ') + state.deck.name });
+      if (current in scrolls && name !== current) scrolls[current] = screens[current].querySelector('.od-scroll').scrollTop;
+      Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== name; });
+      current = name;
+      if (name !== 'deck') coachStop();
+      if (name in scrolls) screens[name].querySelector('.od-scroll').scrollTop = scrolls[name];
+      if (focusEl) focusEl.focus({ preventScroll: true });
+    }
+
+    /* ================= Home ================= */
+    function tileInner(d, count) {
+      var art = '';
+      try { art = '<svg viewBox="0 0 240 240" aria-hidden="true">' + window.TILE_ART[d.art]() + '</svg>'; } catch (e) { /* no drawings file: the name is enough */ }
+      return '<span class="cat-thumb">' + art + '</span><span class="cat-name">' + d.name + '<span class="cat-count">' + words(count) + '</span></span>';
+    }
+    function renderHome() {
+      var due = DECKS.practise.words().length;
+      $('tiles').classList.toggle('has-wide', due > 0);
+      $('tiles').innerHTML = [DECKS.practise, DECKS.fresh, DECKS.all].map(function (d) {
+        var n = d.words().length;
+        if (!n) return '';                       /* Practise today shows only when a word is due */
+        return '<li' + (d.id === 'practise' ? ' class="is-wide"' : '') + '><button type="button" class="cat-tile" data-deck="' + d.id + '" style="' + crayonVars(d) + '">' + tileInner(d, n) + '</button></li>';
+      }).join('');
+    }
+    $('tiles').addEventListener('click', function (e) {
+      var btn = e.target.closest('.cat-tile');
+      if (!btn) return;
+      var id = btn.getAttribute('data-deck');
+      if (id === 'all') openList(); else openDeck(DECKS[id], DECKS[id].words(), 0, 'home');
+    });
+    function showHome() {
+      stopSpeech();
+      var id = state.deck ? state.deck.id : null;
+      setTheme(null);
+      renderHome();
+      var tile = id ? $('tiles').querySelector('[data-deck="' + id + '"]') : null;
+      showScreen('home', tile || $('home-title'));
+      letSleep();
+      offerInstallSoon();
+    }
+
+    /* ================= All words ================= */
+    var searchBox = $('search');
+    function searchText(w) {
+      var ur = w.tr && w.tr[lang().id];
+      return [w.word, w.meaning, ur && ur.meaning].concat((w.forms || []).map(function (f) { return f[1]; }), (w.family || []).map(function (f) { return f.word; })).filter(Boolean).join('\n').toLowerCase();
+    }
+    function found() {
+      var q = searchBox.value.trim().toLowerCase();
+      return !q ? WORDS : WORDS.filter(function (w) { return searchText(w).indexOf(q) !== -1; });
+    }
+    function kind(type) { return type ? '<span class="kind k-' + esc(type.split(' ')[0]) + '">' + esc(type) + '</span>' : ''; }
+    function renderList() {
+      var list = found(), letter = '', html = '';
+      list.forEach(function (w) {
+        var l = w.word.charAt(0).toUpperCase();
+        if (l !== letter) { html += (letter ? '</ul>' : '') + '<h2 class="list-letter">' + esc(l) + '</h2><ul class="list-words">'; letter = l; }
+        html += '<li><button type="button" class="list-word" data-word="' + esc(w.id) + '"><strong lang="en-GB">' + esc(w.word) + '</strong>' + kind(w.type) + '</button></li>';
+      });
+      $('list-body').innerHTML = list.length ? html + '</ul>' : '<p class="list-none">' + (WORDS.length ? 'No words found.' : 'No words yet.') + '</p>';
+      $('list-count').textContent = searchBox.value ? words(list.length) + ' found' : '';
+      $('search-clear').hidden = !searchBox.value;
+    }
+    function showList(focusId) {
+      stopSpeech();
+      setTheme(null);
+      renderList();
+      var row = focusId ? $('list-body').querySelector('[data-word="' + focusId + '"]') : null;
+      showScreen('list', row || $('list-title'));
+      letSleep();
+    }
+    function openList() {
+      searchBox.value = '';
+      scrolls.list = 0;
+      if (current === 'home') pushEntry('list'); else replaceEntry('list');
+      showList();
+    }
+    searchBox.addEventListener('input', function () { renderList(); $('list-body').scrollTop = 0; });
+    searchBox.addEventListener('keydown', function (e) { if (e.key === 'Enter') searchBox.blur(); });   /* puts the phone's keyboard away */
+    $('search-clear').addEventListener('click', function () { searchBox.value = ''; renderList(); searchBox.focus(); });
+    $('list-body').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-word]');
+      if (!row) return;
+      var list = found();
+      openDeck(DECKS.all, list, list.indexOf(byId[row.getAttribute('data-word')]), 'list');
+    });
+    $('list-home').addEventListener('click', goHome);
+
+    /* ================= A deck ================= */
+    function openDeck(deck, list, at, parent, byLink) {
+      if (!list.length) return;
+      state.deck = deck;
+      state.words = list.slice();
+      state.i = Math.max(0, at || 0);
+      state.still = [];
+      state.parent = parent;
+      track('deck_start', { deck: deck.id, total: list.length });
+      setTheme(deck);
+      $('deck-title').textContent = deck.name;
+      var fromList = parent === 'list';
+      $('deck-back').setAttribute('aria-label', fromList ? 'Back to all words' : 'Home');
+      $('deck-back-home').hidden = fromList;
+      $('deck-back-list').hidden = !fromList;
+      dotsEl.innerHTML = list.length > 20 ? '<li class="is-bar"></li>' : list.map(function () { return '<li></li>'; }).join('');
+      dotsEl.style.gap = list.length > 12 ? '3px' : '';
+      renderCard(0);
+      if (current === 'done') replaceEntry('deck'); else pushEntry('deck');
+      showScreen('deck', $('deck-title'));
+      coachStart();
+      if (!byLink) goFullscreen();   /* browsers allow it only from a tap */
+      keepAwake();
+    }
+    function currentWord() { return state.words[state.i]; }
+
+    function renderCard(direction) {
+      var w = currentWord(), total = state.words.length;
+      stopSpeech();
+      state.revealed = false;
+      cardEl.classList.add('is-shut');
+      front.hidden = false;
+      openEl.hidden = true;
+      openEl.innerHTML = '';
+      moreBtn.classList.add('is-gone');
+      answers.classList.add('is-off');
+      $('front-word').textContent = w.word;
+      /* the size follows the longest part, so a long word still fits on one line */
+      $('front-word').style.setProperty('--n', Math.max(5, w.word.split(/[\s-]/).reduce(function (n, p) { return Math.max(n, p.length); }, 0)));
+      $('front-ipa').textContent = w.ipa || '';
+      $('front-say-it').textContent = w.sayIt || '';
+      $('front-say').hidden = !canSpeak;
+      $('deck-count').textContent = 'Card ' + (state.i + 1) + ' of ' + total;
+      if (total > 20) dotsEl.firstChild.style.setProperty('--done', (state.i + 1) / total * 100 + '%');
+      else [].forEach.call(dotsEl.children, function (li, k) { li.className = k === state.i ? 'is-current' : k < state.i ? 'is-seen' : ''; });
+      cardEl.classList.remove('is-entering', 'from-left');
+      if (direction) {
+        void cardEl.offsetWidth;
+        cardEl.classList.add('is-entering');
+        if (direction < 0) cardEl.classList.add('from-left');
+      }
+    }
+
+    /* ---- The open card. Every part is left out when the word has nothing for it. ---- */
+    var ICONS = {
+      bulb: '<svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.9 1.3-.9 3H9.400c0-1.700-.3-2.500-.9-3z"/></svg>',
+      watch: '<svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.800 20h18.400z"/><path d="M12 10v4.500M12 17.300v.1"/></svg>'
+    };
+    function sayBtn(text, label) { return canSpeak ? '<button type="button" class="say-icon is-sm" data-say="' + esc(text) + '" aria-label="' + esc(label) + '">' + SOUND + '</button>' : ''; }
+    function section(name, title, inner, icon) { return inner ? '<section class="sec sec-' + name + '"><h2>' + (icon ? ICONS[icon] : '') + title + '</h2>' + inner + '</section>' : ''; }
+    function chips(list, cls) { return '<ul class="chips ' + (cls || '') + '" lang="en-GB">' + list.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
+    function some(list) { return list && list.length ? list : null; }
+
+    function pictureHtml(w) {
+      try {
+        var draw = window.PICTURES && Object.prototype.hasOwnProperty.call(window.PICTURES, w.id) && window.PICTURES[w.id];
+        return draw ? '<div class="card-media"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(w.alt || 'Picture for ' + w.word) + '">' + draw() + '</svg></div>' : '';
+      } catch (e) { return ''; }          /* a broken drawing must not stop the card */
+    }
+    function examplesHtml(w, t) {
+      return some(w.examples) && '<ul class="examples">' + w.examples.map(function (x, k) {
+        return '<li><p lang="en-GB">' + esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>') + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + native(t.examples && t.examples[k], 'p') + '</li>';
+      }).join('') + '</ul>';
+    }
+    function formsHtml(w, t) {
+      return some(w.forms) && '<table class="forms" lang="en-GB"><tbody>' + w.forms.map(function (f) {
+        var same = f[1].toLowerCase() === w.word.toLowerCase();
+        return '<tr><th scope="row">' + esc(f[0]) + '</th><td>' + (same ? '<mark>' + esc(f[1]) + '</mark>' : esc(f[1])) + '</td></tr>';
+      }).join('') + '</tbody></table>' + explain(w.formsNote, t.formsNote, 'p', 'sec-note');
+    }
+    function relativeHtml(f, t) {
+      return '<button type="button" class="relative k-' + esc((f.type || '').split(' ')[0]) + '" data-say="' + esc(f.word) + '" data-kind="' + esc(f.type || '') + '">' + kind(f.type) + '<span class="relative-word" lang="en-GB">' + esc(f.word) + '</span>' +
+        explain(f.meaning, t.family && t.family[f.word], 'span') +
+        (f.type === 'noun' && 'plural' in f ? '<span class="relative-plural">' + (f.plural ? 'plural: ' + esc(f.plural) : 'no plural') + '</span>' : '') + '</button>';
+    }
+    /* half the relatives above the word, half below; drawFamilyLines joins them once they have a place on screen */
+    function familyHtml(w, t) {
+      if (!some(w.family)) return '';
+      var top = Math.ceil(w.family.length / 2), row = function (list) { return list.length ? '<div class="family-row">' + list.map(function (f) { return relativeHtml(f, t); }).join('') + '</div>' : ''; };
+      return '<div class="family" id="family"><svg aria-hidden="true"></svg>' + row(w.family.slice(0, top)) + '<div class="family-hub" lang="en-GB">' + esc(w.word) + '</div>' + row(w.family.slice(top)) + '</div>';
+    }
+    function drawFamilyLines() {
+      var box = $('family');
+      if (!box || openEl.hidden) return;
+      var b = box.getBoundingClientRect(), hub = box.querySelector('.family-hub').getBoundingClientRect();
+      if (!b.width) return;
+      var scale = b.width / box.offsetWidth || 1;   /* the opening flip may still be running */
+      var hx = (hub.left + hub.width / 2 - b.left) / scale, hy = (hub.top + hub.height / 2 - b.top) / scale;
+      box.querySelector('svg').innerHTML = [].map.call(box.querySelectorAll('.relative'), function (el) {
+        var r = el.getBoundingClientRect(), x = (r.left + r.width / 2 - b.left) / scale, above = r.top < hub.top;
+        var y = ((above ? r.bottom : r.top) - b.top) / scale, mid = (hy + y) / 2;
+        return '<path d="M' + hx + ' ' + hy + 'C' + hx + ' ' + mid + ' ' + x + ' ' + mid + ' ' + x + ' ' + y + '" fill="none" stroke="' + getComputedStyle(el).getPropertyValue('--k') + '" stroke-width="7" stroke-linecap="round"/>';
+      }).join('');
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { drawFamilyLines(); moreCheck(); }).observe(openEl);
+    else window.addEventListener('resize', drawFamilyLines);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', drawFamilyLines);
+
+    function fillCard() {
+      var w = currentWord(), t = (w.tr && w.tr[lang().id]) || {};
+      var similar = some(w.similar), opposite = some(w.opposite), usedWith = some(w.usedWith);
+      openEl.classList.toggle('has-native', !!t.meaning);
+      openEl.innerHTML = pictureHtml(w) +
+        '<div class="card-text">' +
+          '<button type="button" class="say-word" data-say="' + esc(w.word) + '" aria-label="' + esc(w.word) + '. Hear it again"><span class="word" lang="en-GB">' + esc(w.word) + '</span>' + (canSpeak ? '<span class="say-icon is-sm" aria-hidden="true">' + SOUND + '</span>' : '') + '</button>' +
+          '<div class="word-sub">' + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + '</span>' : '') + kind(w.type) + (w.typeNote ? '<span class="word-note">' + esc(w.typeNote) + '</span>' : '') + '</div>' +
+          (w.meaning ? '<p class="meaning" lang="en-GB">' + esc(w.meaning) + '</p>' : '') + native(t.meaning, 'p', 'meaning') +
+          (w.also ? '<p class="also" lang="en-GB">' + esc(w.also) + '</p>' + native(t.also, 'p', 'also') : '') +
+          section('examples', 'Examples', examplesHtml(w, t)) +
+          section('forms', 'Forms', formsHtml(w, t)) +
+          section('family', 'Word family', familyHtml(w, t)) +
+          section('similar', similar && opposite ? 'Similar and opposite' : similar ? 'Similar words' : 'Opposite words', (similar || opposite) &&
+            (similar ? '<div class="chip-row">' + (opposite ? '<h3>Similar</h3>' : '') + chips(similar, 'is-similar') + '</div>' : '') +
+            (opposite ? '<div class="chip-row">' + (similar ? '<h3>Opposite</h3>' : '') + chips(opposite, 'is-opposite') + '</div>' : '')) +
+          section('with', 'Often used with', usedWith && chips(usedWith)) +
+          section('remember', 'Remember it', explain(w.remember, t.remember, 'p'), 'bulb') +
+          section('watch', 'Watch out', explain(w.watchOut, t.watchOut, 'p'), 'watch') +
+        '</div>';
+      openEl.setAttribute('aria-label', w.word + ': meaning and more');
+      drawFamilyLines();
+      moreCheck();
+    }
+
+    function reveal() {
+      if (state.revealed) return;
+      state.revealed = true;
+      track('card_reveal', { word: currentWord().id, deck: state.deck.id });
+      cardEl.classList.remove('is-shut', 'is-entering', 'from-left');
+      front.hidden = true;
+      openEl.hidden = false;
+      fillCard();
+      openEl.scrollTop = 0;
+      answers.classList.remove('is-off');
+      openEl.classList.remove('is-flipping');
+      void openEl.offsetWidth;
+      openEl.classList.add('is-flipping');
+      openEl.focus({ preventScroll: true });        /* so the keyboard and screen readers carry on inside the card */
+      speak(currentWord().word, 0.85);              /* the word is read out as soon as the card opens */
+      coachRevealed();
+    }
+    openEl.addEventListener('animationend', drawFamilyLines);
+
+    function moreCheck() { moreBtn.classList.toggle('is-gone', !state.revealed || openEl.scrollTop > 12 || openEl.scrollHeight - openEl.clientHeight < 40); }
+    openEl.addEventListener('scroll', moreCheck, { passive: true });
+    moreBtn.addEventListener('click', function () {
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var first = openEl.querySelector('.sec');
+      var by = first ? first.getBoundingClientRect().top - openEl.getBoundingClientRect().top - 12 : openEl.clientHeight * .8;
+      openEl.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
+    });
+    openEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-say]');
+      if (b) speak(b.getAttribute('data-say'), 0.85);
+    });
+
+    function answer(knows) {
+      if (!state.revealed) return;
+      var id = currentWord().id;
+      saveAnswer(id, knows);
+      state.still = state.still.filter(function (x) { return x !== id; });
+      if (!knows) state.still.push(id);
+      track('card_answer', { word: id, setting_value: knows ? 'know' : 'still' });
+      go(1);
+    }
+    $('know-btn').addEventListener('click', function () { answer(true); });
+    $('still-btn').addEventListener('click', function () { answer(false); });
+
+    /* Speech: British English to match the card spellings (trousers, pyjamas, mittens).
+       Uses an en-GB voice when the device has one, otherwise any English voice. */
+    var voice = null;
+    function pickVoice() {
+      if (!canSpeak) return;
+      var all = window.speechSynthesis.getVoices() || [];
+      function find(test) { for (var k = 0; k < all.length; k++) if (test(all[k])) return all[k]; return null; }
+      function lang(v) { return (v.lang || '').replace('_', '-').toLowerCase(); }
+      voice = find(function (v) { return lang(v) === 'en-gb' && v.localService; }) ||
+              find(function (v) { return lang(v) === 'en-gb'; }) ||
+              find(function (v) { return lang(v).indexOf('en') === 0 && v.localService; }) ||
+              find(function (v) { return lang(v).indexOf('en') === 0; });
+    }
+    if (canSpeak) {
+      pickVoice();
+      if (typeof window.speechSynthesis.addEventListener === 'function') window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    }
+    /* Older Android Chrome (e.g. Android 10–11 phones) goes silent in three ways, all handled here:
+       - speak() straight after cancel() is dropped, so after a cancel it waits a moment before speaking;
+       - Chrome lists voices whose data was never downloaded, and choosing one gives silence, so if the
+         chosen voice errors or never starts, it says it again with the phone's default voice and keeps that;
+       - the speech queue can be left paused, so it is resumed first.
+       The utterance is kept in a variable so Chrome does not garbage-collect it mid-word. */
+    var speakTimer = 0;
+    var useVoice = true;          /* false once the picked voice has failed on this device */
+    var lastUtterance = null;
+    function speak(text, rate) {
+      if (!canSpeak) return;
+      var synth = window.speechSynthesis;
+      clearTimeout(speakTimer);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; if (busy) synth.cancel(); } catch (e) {}
+      if (busy) speakTimer = setTimeout(function () { speakNow(text, rate, useVoice); }, 120);
+      else speakNow(text, rate, useVoice);
+    }
+    function speakNow(text, rate, withVoice) {
+      var synth = window.speechSynthesis;
+      try {
+        var u = new SpeechSynthesisUtterance(text);
+        var started = false, retried = false;
+        u.rate = rate;
+        if (withVoice && voice) { u.voice = voice; u.lang = voice.lang; }
+        else u.lang = 'en-GB';
+        function fallback(why) {
+          if (started || retried || !withVoice || !voice) return;
+          retried = true;
+          useVoice = false;
+          track('speech_fallback', { setting_value: why });
+          try { synth.cancel(); } catch (e) {}
+          speakTimer = setTimeout(function () { speakNow(text, rate, false); }, 120);
+        }
+        u.onstart = function () { started = true; };
+        u.onerror = function (e) {
+          if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;   /* our own cancel, not a failure */
+          fallback('error_' + (e && e.error));
+        };
+        lastUtterance = u;
+        try { if (synth.paused) synth.resume(); } catch (e) {}
+        synth.speak(u);
+        /* a voice with no data on the phone often fails with no error at all: nothing starts */
+        setTimeout(function () { if (lastUtterance === u && !started) fallback('no_start'); }, 1500);
+      } catch (e) { /* speech unavailable */ }
+    }
+    function stopSpeech() { clearTimeout(speakTimer); if (canSpeak) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+
+    function go(step) {
+      var n = state.i + step;
+      if (n < 0) return;
+      if (n >= state.words.length) { finish(); return; }
+      state.i = n;
+      renderCard(step);
+      $('deck-title').focus({ preventScroll: true });   /* the button just used is hidden again */
+      coachAfterGo();
+    }
+
+    /* ================= Done ================= */
+    var otherDeck = null;
+    function finish() {
+      stopSpeech();
+      if (coach.step) coachFinish('deck_finished');
+      track('deck_complete', { deck: state.deck.id, total: state.words.length, still: state.still.length });
+      var again = $('done-again'), other = $('done-other'), id = state.deck.id;
+      again.hidden = !state.still.length;
+      if (state.still.length) { again.setAttribute('style', crayonVars(DECKS.again)); again.innerHTML = tileInner(DECKS.again, state.still.length); }
+      /* another deck: words that are due, then the new words, then the whole list */
+      otherDeck = [DECKS.practise, DECKS.fresh, DECKS.all].filter(function (d) { return d.id !== id && d.words().length; })[0] || DECKS.all;
+      if (id === 'again' && otherDeck.id === 'fresh') otherDeck = DECKS.all;   /* those were probably just done */
+      other.setAttribute('style', crayonVars(otherDeck));
+      other.innerHTML = tileInner(otherDeck, otherDeck.words().length);
+      other.parentNode.classList.toggle('is-two', !!state.still.length);
+      replaceEntry('done');
+      showScreen('done', $('done-title'));
+      offerInstallOnDone();
+      speak('All done!', 0.9);
+    }
+    $('done-again').addEventListener('click', function () { openDeck(DECKS.again, DECKS.again.words(), 0, state.parent); });
+    $('done-other').addEventListener('click', function () {
+      if (otherDeck.id !== 'all') openDeck(otherDeck, otherDeck.words(), 0, state.parent);
+      else if (state.parent === 'list') goBack();
+      else openList();
+    });
+    $('done-home').addEventListener('click', goHome);
+    $('deck-back').addEventListener('click', function () { if (state.parent === 'list') goBack(); else goHome(); });
+
+    /* ================= Back button (Android, browser) =================
+       Home is the first entry; the list and a deck each add one. The screen always changes at once; history catches up afterwards. */
+    var depth = 0, expectingPop = false, popTimer = 0;
+    function pushEntry(s) { depth++; try { history.pushState({ vb: s, depth: depth }, ''); } catch (e) {} }
+    function replaceEntry(s) { try { history.replaceState({ vb: s, depth: depth }, ''); } catch (e) {} }
+    function stepBack(n) {
+      if (!n) return;
+      depth -= n;
+      expectingPop = true;
+      clearTimeout(popTimer);
+      popTimer = setTimeout(function () { expectingPop = false; }, 2000);   /* never swallow a real Back press later */
+      try { history.go(-n); } catch (e) { expectingPop = false; }
+    }
+    function goHome() { showHome(); stepBack(depth); }
+    function goBack() { showList(currentWord() && currentWord().id); stepBack(1); }     /* from a deck to the list it came from */
+    if (history.state && history.state.vb) { try { history.replaceState(null, ''); } catch (e) {} }  /* fresh start after a reload */
+    function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open'); }
+    window.addEventListener('popstate', function (e) {
+      var s = (e.state && e.state.vb) || 'home';
+      depth = (e.state && e.state.depth) || 0;
+      if (expectingPop) {
+        /* our own catch-up step; if something was already opened meanwhile, keep a Back step for it */
+        expectingPop = false;
+        if (current !== s) pushEntry(current);
+        return;
+      }
+      if (langSheet.hasAttribute('open')) { closeLang(); if (current !== 'home') pushEntry(current); return; }   /* Back only closes the popup */
+      if (installSheet.hasAttribute('open')) closeInstall('back');
+      if (s === 'list') showList(state.deck && current === 'deck' && currentWord() ? currentWord().id : null);
+      else if (current !== 'home' || s !== 'home') { if (s !== 'home') { depth = 0; try { history.replaceState(null, ''); } catch (x) {} } showHome(); }
+    });
+
+    /* ================= Taps, slides and keys =================
+       Before the tap the whole card is one button (the speaker is its own). A tap counts the moment the finger lifts, not on the
+       browser's click: phones hold back or drop a click that comes quickly after another one, which made a fresh card ignore
+       its first tap. An open card never turns on a tap: only the two answers, a sideways slide or the arrow keys move on. */
+    var tappedAt = 0;
+    function cardTap(target) {
+      coachTapped();
+      if (state.revealed) return;
+      if (target.closest('#front-say')) speak(currentWord().word, 0.85); else reveal();
+    }
+    cardEl.addEventListener('click', function (e) {
+      /* the click that follows a handled tap or ends a slide must not press what is now under the finger (detail is 0 for the keyboard) */
+      if (e.detail && (swipe.moved || Date.now() - tappedAt < 500)) { swipe.moved = false; e.stopPropagation(); e.preventDefault(); return; }
+      if (!state.revealed) { e.stopPropagation(); cardTap(e.target); }
+    }, true);
+
+    /* Drag or swipe the card, with a finger or a mouse: left for the next card, right for the one before. No answer is saved.
+       The card follows the pointer. An up or down move scrolls instead, and the browser then cancels the pointer. */
+    var swipe = { x: 0, y: 0, id: null, dragging: false, moved: false, scrolling: false };
+    function endDrag() {
+      swipe.id = null; swipe.dragging = false;
+      cardEl.classList.remove('is-dragging');
+      cardEl.style.transform = '';
+    }
+    cardEl.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || e.button !== 0) return;
+      swipe.id = e.pointerId; swipe.dragging = swipe.moved = swipe.scrolling = false; swipe.x = e.clientX; swipe.y = e.clientY; swipe.target = e.target;
+      coachHide();   /* the slide demo gets out of the way of the real finger */
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== swipe.id || swipe.scrolling) return;
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) { endDrag(); return; }   /* let go somewhere we didn't see */
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if (!swipe.dragging) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { swipe.scrolling = true; return; }   /* this one is a scroll, to its end */
+        /* only a clear sideways move is a drag, so a wobbly tap is still a tap */
+        if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
+        swipe.dragging = true;
+        cardEl.classList.remove('is-entering', 'from-left');
+        cardEl.classList.add('is-dragging');
+      }
+      if (Math.abs(dx) > 30) swipe.moved = true;
+      var shift = dx > 0 && state.i === 0 ? dx * .2 : dx;   /* the first card has nothing before it */
+      cardEl.style.transform = 'translateX(' + shift + 'px) rotate(' + (shift / 40) + 'deg)';
+    });
+    window.addEventListener('pointerup', function (e) {
+      if (e.pointerId !== swipe.id) return;
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, wasDrag = swipe.dragging, wasScroll = swipe.scrolling;
+      endDrag();
+      if (wasScroll) { coachAgain(); return; }
+      if (wasDrag && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swipe.moved = true;
+        coachSwiped();
+        go(dx < 0 ? 1 : -1);
+      } else if (!wasDrag && Math.abs(dx) < 20 && Math.abs(dy) < 20 && !state.revealed && cardEl.contains(swipe.target)) {
+        /* a tap on a shut card: act now, without waiting for the browser's click */
+        tappedAt = Date.now();
+        cardTap(swipe.target);
+      } else if (!wasDrag) coachTapped();
+      else coachAgain();   /* too short to count as a slide: show how once more */
+    });
+    window.addEventListener('pointercancel', function () { endDrag(); coachAgain(); });   /* the browser took the touch, to scroll */
+    cardEl.addEventListener('dragstart', function (e) { e.preventDefault(); });   /* no ghost picture in desktop browsers */
+
+    document.addEventListener('keydown', function (e) {
+      if (current !== 'deck' || dialogOpen()) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+
+    /* ================= Coach marks =================
+       A first-time guided tour on the real screen. Each step lights up the real control, shows a hand doing the gesture,
+       and waits for the real action before moving on:
+         1  first card: remember the meaning, then tap the ?  (waits for the card to open)
+         2  the two answers: tap one                          (waits for the next card)
+         3  slide the card: left for next, right for back      (shows it by moving the card; any tap, slide or answer ends it)
+       Step 3 is shown once: seeing it marks the tour done (vb.howto), as do Skip and finishing a deck, and it never
+       shows again on this device. Leaving a deck before step 3 just ends it for now, so it starts again next time.
+       Someone who already slides during step 1 is not shown step 3. */
+    var coachEl = $('coach'), coachSpot = $('coach-spot'), coachTip = $('coach-tip'), coachHand = $('coach-hand'), coachRing = $('coach-ring');
+    var coachNext = $('coach-next'), coachPrev = $('coach-prev');
+    var coach = { step: 0, timer: 0, seen: {}, slid: false };
+    function coachStart() {
+      coachStop();
+      coach.seen = {};
+      coach.slid = false;
+      if (store.get('vb.howto', false)) return;
+      coachGo(1, 800);
+    }
+    function coachStop() {
+      clearTimeout(coach.timer);
+      coach.step = 0;
+      coachStill();
+      if (coachEl) coachEl.classList.remove('is-on');
+    }
+    /* the slide demo moves the real card, so it is switched off before anything measures or drags the card */
+    function coachStill() {
+      if (coachEl) coachEl.classList.remove('is-demo');
+      cardEl.classList.remove('is-demo');
+    }
+    function coachDemo() {
+      cardEl.classList.remove('is-entering', 'from-left');   /* or the card would slide in again afterwards */
+      void cardEl.offsetWidth;
+      coachEl.classList.add('is-demo');   /* both together, so the finger and the card keep step */
+      cardEl.classList.add('is-demo');
+    }
+    function coachFinish(how) {
+      store.set('vb.howto', true);
+      track('coach_done', { setting_value: how, step: coach.step });
+      coachStop();
+    }
+    /* show a step after a short wait, so the new card or the word has settled (and the launch splash has gone) */
+    function coachGo(step, delay) {
+      clearTimeout(coach.timer);
+      coach.step = step;
+      coachStill();
+      coachEl.classList.remove('is-on');
+      coach.timer = setTimeout(function wait() {
+        if (current !== 'deck' || coach.step !== step) return;
+        if ($('splash') || dialogOpen()) { coach.timer = setTimeout(wait, 300); return; }
+        coachShow();
+      }, delay);
+    }
+    function coachShow() {
+      var s = coach.step;
+      $('coach-count').textContent = s + ' of 3';
+      coachEl.classList.toggle('is-swipe', s === 3);
+      coachEl.classList.toggle('is-tap', s !== 3);
+      coachEl.classList.toggle('is-light', s === 2);   /* the card stays bright, so the meaning can be read first */
+      var firstShow = !coachEl.classList.contains('is-on');
+      if (firstShow) coachEl.classList.add('no-anim');
+      coachPlace();
+      if (firstShow) { void coachEl.offsetWidth; coachEl.classList.remove('no-anim'); }
+      coachEl.classList.add('is-on');
+      if (!coach.seen[s]) { coach.seen[s] = true; track('coach_step', { step: s }); }
+      if (s === 3) store.set('vb.howto', true);   /* seen once is enough: it must not come back on the next visit */
+    }
+    /* put the light, the hand and the speech bubble where the real controls are right now */
+    function coachPlace() {
+      var s = coach.step;
+      var isShort = document.documentElement.clientHeight < 480;
+      coachStill();
+      $('coach-skip').textContent = s === 3 ? 'Got it' : 'Skip';
+      $('coach-text').textContent = s === 1 ? 'Try to remember the meaning, then tap the ? to check'
+                                  : s === 2 ? 'Tap your answer. It decides when the word comes back'
+                                  : (isShort ? 'Slide the card left or right' : 'Slide to move between cards: left for next, right to go back');
+      coachTip.className = 'coach-tip' + (isShort ? ' is-compact' : '');
+      /* step 1 lights up the ?; step 2 points at the two answers; step 3 lights up the whole card */
+      var els, point, round = s === 1;
+      if (s === 1) { point = $('ask-btn'); els = [point]; }
+      else if (s === 2) { point = $('know-btn'); els = [answers]; }
+      else { point = cardEl; els = [cardEl]; }
+      var pr = point.getBoundingClientRect();
+      var r = { left: 1e5, top: 1e5, right: -1e5, bottom: -1e5 };
+      els.forEach(function (el) {
+        var q = el.getBoundingClientRect();
+        r.left = Math.min(r.left, q.left); r.top = Math.min(r.top, q.top); r.right = Math.max(r.right, q.right); r.bottom = Math.max(r.bottom, q.bottom);
+      });
+      r.width = r.right - r.left; r.height = r.bottom - r.top;
+      var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+      var pad = round ? 10 : 8;
+      coachSpot.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px;border-radius:' + (round ? '999px' : '36px');
+      var cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+      /* The bubble goes below the lit area if there is room, else above, else beside it (short sideways phones),
+         else tucked inside the card's lower edge. On short screens it is wider, so it is shorter. */
+      var tipW = Math.min(vh < 480 ? 440 : 300, vw - 32);
+      function measure(w) { coachTip.style.width = w + 'px'; return coachTip.offsetHeight; }
+      var tipH = measure(tipW), gap = isShort ? 12 : 18;
+      var px = pr.left + pr.width / 2, py = pr.top + pr.height / 2;   /* the bubble and its tail point at the control itself */
+      var left = Math.max(16, Math.min(vw - 16 - tipW, px - tipW / 2));
+      var top, place = '';
+      if (vh - (r.bottom + pad) >= tipH + gap + 8) { top = r.bottom + pad + gap; place = 'is-below'; }
+      else if (r.top - pad >= tipH + gap + 8) { top = r.top - pad - gap - tipH; place = 'is-above'; }
+      else {
+        var roomR = vw - (r.right + pad) - 16 - gap, roomL = r.left - pad - 16 - gap;
+        if (s !== 3 && Math.max(roomR, roomL) >= 140) {
+          var onRight = roomR >= roomL;
+          tipW = Math.min(tipW, onRight ? roomR : roomL);
+          tipH = measure(tipW);
+          left = onRight ? r.right + pad + gap : r.left - pad - gap - tipW;
+          top = Math.max(8, Math.min(vh - 8 - tipH, py - tipH / 2));
+          place = onRight ? 'is-right' : 'is-left';
+        } else { top = r.bottom - pad - tipH - 16; }
+      }
+      /* step 3: the bubble sits as low as the screen allows, and the hand drags from the middle of what it leaves free */
+      if (s === 3) {
+        if (place === '') top = vh - 10 - tipH;
+        cy = pr.top + (Math.min(pr.bottom, place === '' ? top : pr.bottom) - pr.top) * .5;
+        var reach = Math.min(90, pr.width * .24) + 'px';
+        coachEl.style.setProperty('--sw', reach);
+        cardEl.style.setProperty('--sw', reach);
+        coachNext.style.left = (pr.left + 12) + 'px';
+        coachPrev.style.left = (pr.right - 68) + 'px';
+        coachNext.style.top = coachPrev.style.top = cy + 'px';
+      }
+      coachHand.style.left = (cx - 17) + 'px';       /* the fingertip sits at the top of the hand */
+      coachHand.style.top = (cy - 4) + 'px';
+      coachRing.style.left = cx + 'px';
+      coachRing.style.top = cy + 'px';
+      coachTip.className = 'coach-tip ' + place + (isShort ? ' is-compact' : '');
+      coachTip.style.left = left + 'px';
+      coachTip.style.top = top + 'px';
+      coachTip.style.setProperty('--tail-x', Math.max(28, Math.min(tipW - 28, px - left)) + 'px');
+      coachTip.style.setProperty('--tail-y', Math.max(24, Math.min(tipH - 24, py - top)) + 'px');
+      if (s === 3) coachDemo();
+    }
+    function coachRevealed() { if (coach.step === 1) coachGo(2, 2200); }
+    /* a new card: step 3, once seen, is over; before that the tour carries on */
+    function coachAfterGo() {
+      if (!coach.step) return;
+      if (coach.step === 3 && coach.seen[3]) { coachFinish('moved_on'); return; }
+      if (coach.step === 2 && coach.slid) { coachFinish('swiped'); return; }
+      coachGo(coach.step === 2 ? 3 : coach.step, 700);
+    }
+    function coachSwiped() { if (coach.step >= 2) coachFinish('swiped'); else coach.slid = true; }
+    function coachTapped() { if (coach.step === 3 && coach.seen[3]) coachFinish('tapped'); }
+    function coachHide() { if (coach.step === 3 && coach.seen[3]) { coachStill(); coachEl.classList.remove('is-on'); } }
+    function coachAgain() { if (coach.step === 3 && coach.seen[3] && !coachEl.classList.contains('is-on')) coachShow(); }
+    $('coach-skip').addEventListener('click', function () { coachFinish('skip'); });
+    function coachReplace() { if (coach.step && coachEl.classList.contains('is-on')) coachPlace(); }
+    window.addEventListener('resize', coachReplace);
+    window.addEventListener('orientationchange', function () { setTimeout(coachReplace, 250); });
+    window.addEventListener('scroll', coachReplace, true);   /* any scroller: small phones can scroll the card area */
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && coach.step && coachEl.classList.contains('is-on')) coachFinish('esc'); });
+
+    /* ================= Install popup and Done-screen hint (Android / desktop Chrome and Edge; iPhone and iPad) =================
+       Asked at most once a visit, at a calm moment, never mid-deck: either the popup a few seconds after Home opens,
+       or, if a deck is finished first, a "Get the app" hint under the Done screen's choices (a happy moment;
+       tapping it opens the same popup). Asked again only after a growing wait since the last ask: 2 days, then 5, 10,
+       then every 21.
+
+       Never asked once the app is installed. How that is known:
+       - inside the installed app: display-mode standalone/fullscreen (or navigator.standalone on iPhone);
+       - Chrome and Edge: they only send beforeinstallprompt while the app is NOT installed, so we only ask when
+         that event came this visit. That is proof, not a guess. appinstalled stops it for the rest of the visit;
+       - Android Chrome: getInstalledRelatedApps also reports the installed app (manifest related_applications);
+       - iPhone and iPad: Safari has no way to tell (the home-screen app keeps its own separate storage), so the
+         popup there has "Already added": one tap and it never asks on this browser again (vb.installHave).
+         If Chrome later offers an install after all (the app was removed), that "already added" is forgotten.
+       iPhone and iPad have no install dialog, so the popup explains Share → Add to Home Screen instead. */
+    var installEvt = null;
+    var installTimer = 0;
+    var installShownThisVisit = false;   /* popup or Done hint already offered this visit */
+    var askCountedThisVisit = false;     /* this visit's ask is already counted in vb.installAsks */
+    var installedHere = false;           /* installed, as far as this browser can tell (appinstalled, related apps) */
+    var doneHintLive = false;            /* the Done hint was offered this visit and not answered yet */
+    var ASK_AGAIN_DAYS = [0, 2, 5, 10, 21];
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    function isStandalone() {
+      var mm = window.matchMedia;
+      return (mm && (mm('(display-mode: standalone)').matches || mm('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;
+    }
+    function installDue() {
+      var asks = store.get('vb.installAsks', { n: 0, at: 0 });
+      var wait = ASK_AGAIN_DAYS[Math.min(asks.n || 0, ASK_AGAIN_DAYS.length - 1)];
+      return Date.now() - (asks.at || 0) >= wait * 86400000;
+    }
+    /* not installed: proven on Chrome/Edge (the install offer came), assumed on iPhone/iPad unless they said "Already added" */
+    function notInstalled() {
+      if (isStandalone() || installedHere) return false;
+      if (installEvt) return true;
+      return isIOS && !store.get('vb.installHave', false);
+    }
+    function canOfferInstall() { return notInstalled() && !installShownThisVisit && installDue(); }
+    /* one ask a visit counts once, whether it was the popup, the Done hint, or the hint and then its popup */
+    function countAsk() {
+      if (askCountedThisVisit) return;
+      askCountedThisVisit = true;
+      var asks = store.get('vb.installAsks', { n: 0, at: 0 });
+      store.set('vb.installAsks', { n: (asks.n || 0) + 1, at: Date.now() });
+    }
+    function offerInstallSoon() {
+      clearTimeout(installTimer);
+      if (!canOfferInstall()) return;
+      installTimer = setTimeout(function () {
+        /* never interrupt a deck: it waits for Home */
+        if (current !== 'home' || dialogOpen() || !canOfferInstall()) return;
+        showInstallSheet('popup');
+      }, 3000);
+    }
+    function installHow() { return installEvt ? 'prompt' : isIOS ? 'ios' : 'menu'; }
+    function showInstallSheet(from) {
+      installShownThisVisit = true;
+      var how = installHow();
+      if (how === 'prompt') {
+        $('install-text').textContent = 'Free, and it opens full screen with no browser bars. Works offline too.';
+        $('install-go').textContent = 'Install';
+        $('install-later').textContent = 'Not now';
+      } else {
+        /* no install dialog to call: iPhone/iPad, or a browser that has not offered one, so explain the steps;
+           we cannot see whether they did it, so they can tell us */
+        $('install-text').textContent = how === 'ios'
+          ? 'Tap the Share button, then \u201cAdd to Home Screen\u201d. It opens full screen with no browser bars, and works offline.'
+          : 'Open your browser menu, then choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d. It opens full screen and works offline.';
+        $('install-go').textContent = 'OK';
+        $('install-later').textContent = 'Already added';
+      }
+      installSheet.setAttribute('data-how', how);
+      var asks = store.get('vb.installAsks', { n: 0, at: 0 });
+      track('install_offer', { setting_value: how, source: from, replay: asks.n || 0 });
+      if (typeof installSheet.showModal === 'function') installSheet.showModal();
+      else installSheet.setAttribute('open', '');
+    }
+    /* footer button: always there (until installed), opens the same sheet on demand */
+    var homeInstall = $('home-install');
+    homeInstall.hidden = isStandalone();
+    homeInstall.addEventListener('click', function () {
+      clearTimeout(installTimer);
+      if (!dialogOpen()) showInstallSheet('footer');
+    });
+    /* Done-screen hint: called each time the Done screen opens */
+    var doneInstall = $('done-install');
+    function offerInstallOnDone() {
+      var show = notInstalled() && (doneHintLive || canOfferInstall());
+      doneInstall.hidden = !show;
+      if (!show || doneHintLive) return;
+      doneHintLive = true;
+      installShownThisVisit = true;   /* the Home popup will not follow this visit */
+      clearTimeout(installTimer);
+      countAsk();                     /* seen counts as asked, so an ignored hint also waits before coming back */
+      var how = installHow();
+      $('done-install-go').textContent = how === 'prompt' ? 'Install' : 'How';
+      track('install_offer', { setting_value: how, source: 'done_hint', replay: (store.get('vb.installAsks', { n: 0 }).n || 1) - 1 });
+    }
+    doneInstall.addEventListener('click', function () { if (!dialogOpen()) showInstallSheet('done_hint'); });
+    function closeInstall(answer) {
+      countAsk();
+      doneHintLive = false;
+      doneInstall.hidden = true;
+      if (answer) track('install_answer', { setting_value: answer });
+      if (!dialogOpen()) return;
+      if (typeof installSheet.close === 'function') installSheet.close();
+      else installSheet.removeAttribute('open');
+    }
+    function markInstalled() {
+      installedHere = true;
+      installEvt = null;
+      doneHintLive = false;
+      doneInstall.hidden = true;
+      homeInstall.hidden = true;
+    }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();                          /* our own popup asks instead, at a calm moment */
+      installEvt = e;
+      installedHere = false;
+      store.set('vb.installHave', false);          /* the browser says it is not installed, whatever was said before */
+      offerInstallSoon();
+    });
+    $('install-go').addEventListener('click', function () {
+      var evt = installEvt;
+      closeInstall(evt ? 'install' : 'ok');
+      if (!evt) return;
+      installEvt = null;
+      evt.prompt();
+      if (evt.userChoice) evt.userChoice.then(function (c) { track('install_choice', { setting_value: c && c.outcome }); });
+    });
+    $('install-later').addEventListener('click', function () {
+      if (installSheet.getAttribute('data-how') === 'prompt') { closeInstall('later'); return; }
+      store.set('vb.installHave', true);           /* "Already added": never ask on this browser again */
+      closeInstall('already_added');
+    });
+    installSheet.addEventListener('cancel', function () { closeInstall('esc'); });
+    installSheet.addEventListener('click', function (e) { if (e.target === installSheet) closeInstall('outside'); });
+    window.addEventListener('appinstalled', function () { track('app_installed'); markInstalled(); });
+    /* Android Chrome: if the app is already on this phone, the browser copy never asks and hides "Get the app" */
+    if (!isStandalone() && navigator.getInstalledRelatedApps) {
+      navigator.getInstalledRelatedApps().then(function (apps) { if (apps && apps.length) markInstalled(); }).catch(function () {});
+    }
+    /* ================= Full screen in the browser (Android Chrome, iPad) =================
+       The installed app already opens full screen. In a phone or tablet browser, the tap that opens a deck also
+       hides the browser bars (browsers only allow full screen from a tap). The phone's Back button or a swipe
+       leaves it, and opening the next deck brings it back. Not on a desktop, where it would surprise. iPhone Safari
+       has no full screen for pages, so there the install popup is the way to it. */
+    var fsRoot = document.documentElement;
+    var touchScreen = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    function inFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function goFullscreen() {
+      if (isStandalone() || !touchScreen || inFullscreen()) return;
+      try {
+        var p = fsRoot.requestFullscreen ? fsRoot.requestFullscreen({ navigationUI: 'hide' })
+          : fsRoot.webkitRequestFullscreen ? fsRoot.webkitRequestFullscreen() : null;
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+
+    /* ================= Keep the screen on during a deck =================
+       Reading a card can take a while; the screen should not dim meanwhile. Released on Home,
+       and after 5 minutes without a tap, so a tablet left on a card still goes to sleep. */
+    var wakeLock = null;
+    var wakeIdleTimer = 0;
+    function keepAwake() {
+      clearTimeout(wakeIdleTimer);
+      if (current !== 'deck') return;
+      wakeIdleTimer = setTimeout(letSleep, 5 * 60 * 1000);
+      if (wakeLock || !navigator.wakeLock || document.hidden) return;
+      wakeLock = {};   /* claimed while the request is pending */
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        lock.addEventListener('release', function () { if (wakeLock === lock) wakeLock = null; });
+        if (current !== 'deck') letSleep();
+      }).catch(function () { wakeLock = null; });
+    }
+    function letSleep() {
+      clearTimeout(wakeIdleTimer);
+      var lock = wakeLock;
+      wakeLock = null;
+      if (lock && lock.release) lock.release().catch(function () {});
+    }
+    document.addEventListener('pointerdown', function () { if (current === 'deck') keepAwake(); }, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && current === 'deck') keepAwake(); });
+    /* ================= Native touch feel ================= */
+    document.addEventListener('touchstart', function () {}, { passive: true });   /* lets :active press states show on iOS */
+    document.addEventListener('contextmenu', function (e) {                         /* no long-press menu on pictures and buttons */
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && e.target.closest && e.target.closest('.app') && !e.target.closest('input')) e.preventDefault();
+    });
+
+    /* ================= Start ================= */
+    renderLang();
+    renderHome();
+    if (langId === 'ur' && document.fonts && document.fonts.load) document.fonts.load('500 20px "Noto Nastaliq Urdu"', 'اردو').catch(function () {});
+
+    /* Launch splash: stays until the fonts are in (at most 1.5 s), and at least 0.7 s after the page
+       started loading so the book never just flickers. Then it fades and the status bar takes the screen's own colour. */
+    (function hideSplash() {
+      var splash = $('splash');
+      var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      var capped = Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1500); })]);
+      capped.then(function () {
+        setTimeout(function () {
+          if (current === 'home' || current === 'list') themeMeta.setAttribute('content', GROUND);
+          splash.classList.add('is-gone');
+          setTimeout(function () { splash.remove(); }, 400);
+          if (!langId) openLang();       /* first visit: which language for the explanations? */
+        }, Math.max(0, 700 - performance.now()));
+      });
+    })();
+
+    if (isIOS) offerInstallSoon();
+    if (isStandalone() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});   /* keep the progress when the phone runs low on space */
+
+    /* A phone keeps an installed app open for days: when it comes back to Home, show what is due today */
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && current === 'home') renderHome(); });
+    track('app_open', { words_total: WORDS.length, words_due: DECKS.practise.words().length, app_mode: isStandalone() ? 'installed' : 'browser' });
+
+    /* Links: ?open=practise, ?open=new or ?open=all (the home-screen shortcuts), and ?word=<id> for one card.
+       The address is tidied first, so Back goes Home and a reload does not reopen it. */
+    (function openLink() {
+      var address = new URL(location.href), open = address.searchParams.get('open'), word = byId[address.searchParams.get('word')];
+      if (!open && !address.searchParams.has('word')) return;
+      address.searchParams.delete('open');
+      address.searchParams.delete('word');
+      try { history.replaceState(null, '', address.pathname + address.search); } catch (e) {}
+      if (word) openDeck(DECKS.all, WORDS, WORDS.indexOf(word), 'home', true);
+      else if (open === 'all') openList();
+      else if (open === 'practise' || open === 'new') { var d = open === 'new' ? DECKS.fresh : DECKS.practise; openDeck(d, d.words(), 0, 'home', true); }
+    })();
+
+    /* Offline support. Registered after load so it never slows the first screen.
+       New versions install quietly in the background and are used from the next launch. */
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {}); } catch (e) { /* sandboxed preview */ }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
