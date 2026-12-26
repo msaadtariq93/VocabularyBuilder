@@ -14,7 +14,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>My Word Cards</title>
-  <meta name="description" content="Difficult English words as picture cards, with meanings, forms, word families and examples. Explanations in English or Urdu. Works offline." />
+  <meta name="description" content="Difficult English words as picture cards: a picture, a short meaning and one example. Works offline." />
   <meta name="theme-color" content="#FFC93C" />   <!-- splash yellow; Home sets the page colour once the splash fades -->
   <meta name="color-scheme" content="light" />
   <meta name="format-detection" content="telephone=no" />
@@ -45,15 +45,6 @@
       font-weight: 200 1000;
       font-display: swap;
       src: url("fonts/nunito.woff2") format("woff2");
-    }
-    /* Urdu explanations: Noto Nastaliq Urdu, Arabic-script letters only, so English words inside Urdu text use Nunito. */
-    @font-face {
-      font-family: "Noto Nastaliq Urdu";
-      font-style: normal;
-      font-weight: 400 700;
-      font-display: swap;
-      src: url("fonts/noto-nastaliq-urdu.woff2") format("woff2");
-      unicode-range: U+20, U+A0, U+600-6FF, U+750-77F, U+8A0-8FF, U+200C-200E, U+FB50-FDFF;
     }
 
     /* ===== Launch splash: sunny yellow (same as the manifest background_color, so it follows the phone's own
@@ -361,10 +352,6 @@
     .list-word strong { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; }
     .list-none { padding: var(--sp-8) var(--sp-4); text-align: center; color: var(--c-ink-soft); font-weight: 700; }
 
-    /* the kind of word: one colour each, the same in the list, on the card and in the word family */
-    .kind { --k: #E3E9F8; flex: none; display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: var(--k); font-size: 14px; font-weight: 800; line-height: 1.5; }
-    .k-noun { --k: #FFD766; } .k-verb { --k: #8FE0B0; } .k-adjective { --k: #FFB3CB; } .k-adverb { --k: #9BDCFF; }
-
     /* ---------- a deck ---------- */
     .deck-head { padding: var(--sp-3) var(--sp-4) var(--sp-2); }
     .deck-title {
@@ -389,8 +376,6 @@
     .progress li.is-bar { position: relative; overflow: hidden; }
     .progress li.is-bar::after { content: ""; position: absolute; inset: 0; width: var(--done); border-radius: inherit; background: var(--c-ink); transition: width var(--dur-med) var(--ease-out); }
     .ico { display: grid; }
-    .lang-btn { font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1; }
-    .lang-btn .lang-ur { font-size: 17px; line-height: 1; padding-bottom: 6px; }
 
     .deck-body { display: flex; flex-direction: column; min-height: 0; padding: var(--sp-4) var(--sp-4) var(--sp-6); overflow: hidden; }
     /* wider than the app's column: this area reaches both window edges, or it would cut off a card being slid (the card itself keeps its width) */
@@ -413,8 +398,7 @@
     .card-front[hidden], .card-open[hidden] { display: none; }
     .front-word { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; overflow-wrap: anywhere; font-size: 44px; font-size: clamp(30px, calc(100cqw / (var(--n) * .58)), 76px); }
     .front-sound { display: grid; gap: var(--sp-1); }
-    .app .ipa { font-family: system-ui, "Segoe UI", "Noto Sans", sans-serif; font-size: var(--fs-lg); font-weight: 500; line-height: 1.3; }
-    .say-it { font-weight: 800; color: var(--c-ink-soft); letter-spacing: .02em; }
+    .say-it { font-size: var(--fs-lg); font-weight: 800; color: var(--c-ink-soft); letter-spacing: .02em; }
     .say-icon {
       display: grid; place-items: center; flex: none; width: var(--round-md); height: var(--round-md); padding: 0; border: 0; border-radius: 50%;
       background: var(--cat); box-shadow: 0 4px 0 var(--cat-deep); cursor: pointer;
@@ -446,20 +430,13 @@
     .say-word { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); width: 100%; padding: var(--sp-1) 0; border: 0; border-radius: var(--r-lg); background: none; cursor: pointer; }
     :where(.app) .say-word { color: var(--c-ink); }
     .word { min-width: 0; font-family: var(--font-display); font-size: clamp(30px, 9.6vw, 44px); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
-    .word-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--sp-3); }
-    .word-note { font-weight: 700; color: var(--c-ink-soft); }
-    .app .meaning { text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
-    /* text in the user's own language */
-    .lang-ur { direction: rtl; font-family: "Noto Nastaliq Urdu", "Nunito", "Urdu Typesetting", serif; font-weight: 500; line-height: 2.15; letter-spacing: 0; }
-    .lang-ur bdi { font-family: var(--font-body); font-size: .95em; font-weight: 700; }
-    .app .meaning.lang-ur { font-size: 22px; font-weight: 600; line-height: 1.95; }
+    .app .meaning { text-align: center; font-size: 24px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
     .example { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: #F4F8FF; }
     .example p { flex: 1; min-width: 0; line-height: 1.45; text-wrap: pretty; }
     /* small phones: smaller text first, and only then no example */
     .is-snug .card-media { min-height: 110px; }
     .is-snug .word { font-size: 30px; }
     .app .is-snug .meaning { font-size: 18px; }
-    .app .is-snug .meaning.lang-ur { font-size: 18px; line-height: 1.85; }
     .is-snug .card-text { gap: 2px; padding-top: 2px; }
     .is-snug .say-word { padding: 0; }
     .is-snug .say-word .say-icon { width: 36px; height: 36px; }
@@ -467,8 +444,7 @@
     .app .is-snug .example p { font-size: var(--fs-sm); line-height: 1.35; }
     .is-tiny .example { display: none; }
     .is-tiny .card-media { min-height: 70px; }
-    .app .is-tiny .meaning, .app .is-tiny .meaning.lang-ur { font-size: 16px; }
-    .app .is-tiny .meaning.lang-ur { line-height: 1.8; }
+    .app .is-tiny .meaning { font-size: 16px; }
     .app mark { padding: 0 5px; margin: 0 -1px; border-radius: 7px; background: #FFDD80; color: inherit; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
     /* the two answers. They keep their place while hidden, so nothing jumps */
@@ -556,15 +532,6 @@
     .install-actions button[hidden] { display: none; }
     .install-later { background: #EEF3FC; color: var(--c-ink); }
     .install-go { background: var(--c-ink); color: #FFFFFF; }
-    /* ---------- language popup ---------- */
-    .lang-list { display: grid; gap: var(--sp-3); }
-    .lang-option {
-      display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 68px; padding: 0 var(--sp-5); border: 3px solid #D5DFF3; border-radius: var(--r-lg);
-      background: var(--c-surface); color: var(--c-ink); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; text-align: left; cursor: pointer;
-    }
-    .lang-option .lang-ur { font-size: 24px; line-height: 1.9; }
-    .lang-option[aria-pressed="true"] { border-color: var(--c-ink); background: #FFF3CC; }
-
     /* ---------- small phones, or a phone browser showing its bars: smaller bars, more room for the card ---------- */
     @media (orientation: portrait) and (max-height: 660px) {
       .deck-head { padding-block: var(--sp-2) 0; }
@@ -609,7 +576,6 @@
       .say-word { width: auto; }
       .word { font-size: 32px; }
       .app .meaning { font-size: 19px; }
-      .app .meaning.lang-ur { font-size: 19px; line-height: 1.85; }
       .answers { padding-block: var(--sp-1) var(--sp-3); }
       .answer-btn { min-height: 48px; }
       /* sideways Done: no big tick (the words say it), smaller tiles, so it all fits */
@@ -743,8 +709,7 @@
               <ul class="cat-grid od-grid" id="tiles"></ul>
               <footer class="home-foot">
                 <div class="home-actions">
-                  <button type="button" class="small-pill" id="home-lang"></button>
-                  <!-- Always-there way to get the app, for anyone who missed or skipped the popup (hidden once installed) -->
+                  <!-- Always-there way to get the app, hidden once installed -->
                   <button type="button" class="small-pill is-solid" id="home-install">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
                     Get the app
@@ -781,7 +746,7 @@
                   <span class="ico" id="deck-back-home"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span><span class="ico" id="deck-back-list" hidden><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
                 </button>
                 <h1 class="deck-title od-fill" id="deck-title" tabindex="-1"></h1>
-                <button type="button" class="round od-fixed lang-btn" id="deck-lang"></button>
+                <span class="od-spacer" style="width: var(--round-md)"></span>
                 <p class="visually-hidden" id="deck-count" aria-live="polite"></p>   <!-- the progress bar shows this on screen -->
               </div>
               <ol class="progress" id="deck-dots" aria-hidden="true"></ol>
@@ -792,7 +757,6 @@
                 <div class="card-front" id="card-front">
                   <h2 class="front-word" id="front-word" lang="en-GB"></h2>
                   <div class="front-sound">
-                    <p class="ipa" id="front-ipa"></p>
                     <p class="say-it" id="front-say-it"></p>
                   </div>
                   <button type="button" class="say-icon" id="front-say" aria-label="Hear the word"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
@@ -832,13 +796,7 @@
           </section>
         </div>
 
-        <!-- Language popup: opens by itself on the first visit, then from Home or the button above a card -->
-        <dialog class="sheet" id="lang-sheet" aria-labelledby="lang-title" aria-describedby="lang-text">
-          <h2 class="install-title" id="lang-title" tabindex="-1" autofocus>Explain words in</h2>
-          <p class="install-text" id="lang-text">The words stay in English. You can change this at any time.</p>
-          <div class="lang-list" id="lang-list"></div>
-        </dialog>
-        <!-- Install popup: on Home or from the Done hint, at most once a visit, only while the app is not installed -->
+        <!-- Install popup: opened from Home or the Done screen, only while the app is not installed -->
         <dialog class="sheet" id="install-sheet" aria-labelledby="install-title" aria-describedby="install-text">
           <img src="icons/icon-192.png" width="72" height="72" alt="" />
           <h2 class="install-title" id="install-title">Get the app</h2>
@@ -869,7 +827,6 @@
     'use strict';
 
     /* ================= The words ================= */
-    var LANGS = window.VOCAB_LANGUAGES || [{ id: 'en', name: 'English only', short: 'EN', dir: 'ltr' }];
     var byId = {};
     var WORDS = (window.VOCAB_WORDS || []).filter(function (w) {
       if (!w || !w.id || !w.word || byId[w.id]) return false;
@@ -887,7 +844,6 @@
     };
 
     /* ================= Storage (falls back to memory) =================
-       vb.lang      the language for explanations
        vb.progress  { word id: { step, due, last } }: see "When a word comes back"
        vb.howto, vb.installAsks, vb.installHave: the coach marks and the install popup */
     var memory = {};
@@ -938,7 +894,7 @@
     var screens = { home: $('screen-home'), list: $('screen-list'), deck: $('screen-deck'), done: $('screen-done') };
     var cardEl = $('card'), front = $('card-front'), openEl = $('card-open'), answers = $('answers');
     var dotsEl = $('deck-dots');
-    var installSheet = $('install-sheet'), langSheet = $('lang-sheet');
+    var installSheet = $('install-sheet');
     var canSpeak = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     var SOUND = $('front-say').innerHTML;
     $('home-title').textContent = APP_NAME;
@@ -966,52 +922,6 @@
         themeMeta.setAttribute('content', GROUND);
       }
     }
-    /* ================= Language for explanations ================= */
-    var langId = store.get('vb.lang', null);
-    function lang() { return LANGS.filter(function (l) { return l.id === langId; })[0] || LANGS[0]; }
-    function langLabel(l, text) { return l.id === 'en' ? esc(text) : '<span class="lang-' + l.id + '" lang="' + l.id + '">' + esc(text) + '</span>'; }
-    /* text in the user's language; English words inside it keep their own direction and font. '' in English mode or when there is none */
-    function native(text, tag, cls) {
-      var l = lang();
-      if (l.id === 'en' || !text) return '';
-      var html = String(text).split(/(“[A-Za-z][^”]*”|[A-Za-z]+(?:[ '’-][A-Za-z]+)*)/).map(function (part, k) {
-        return k % 2 ? '<bdi lang="en" dir="ltr">' + esc(part) + '</bdi>' : esc(part);
-      }).join('');
-      return '<' + tag + ' class="' + (cls ? cls + ' ' : '') + 'lang-' + l.id + '" lang="' + l.id + '" dir="' + l.dir + '">' + html + '</' + tag + '>';
-    }
-    /* an explanation: in the user's language when there is one, otherwise in English */
-    function explain(en, own, tag, cls) { return native(own, tag, cls) || (en ? '<' + tag + (cls ? ' class="' + cls + '"' : '') + '>' + esc(en) + '</' + tag + '>' : ''); }
-    function renderLang() {
-      var l = lang();
-      $('deck-lang').innerHTML = langLabel(l, l.short);
-      $('deck-lang').setAttribute('aria-label', 'Explanations: ' + l.name + '. Change language');
-      $('home-lang').innerHTML = 'Explanations: ' + esc(l.id === 'en' ? 'English' : l.name);
-      $('lang-list').innerHTML = LANGS.map(function (o) {
-        return '<button type="button" class="lang-option" data-lang="' + o.id + '" aria-pressed="' + (o.id === langId) + '"><span>' + esc(o.name) + '</span>' + (o.own ? langLabel(o, o.own) : '') + '</button>';
-      }).join('');
-    }
-    function openLang() { if (dialogOpen()) return; stopSpeech(); langSheet.showModal ? langSheet.showModal() : langSheet.setAttribute('open', ''); }
-    function setLang(id) {
-      var changed = id !== langId;
-      langId = id;
-      store.set('vb.lang', id);
-      renderLang();
-      if (changed) track('language', { setting_value: id });
-      if (current === 'deck' && state.revealed) fillCard();
-    }
-    function closeLang() {
-      if (!langId) setLang('en');          /* closed without choosing: English, and it does not ask again */
-      if (langSheet.hasAttribute('open')) { langSheet.close ? langSheet.close() : langSheet.removeAttribute('open'); }
-    }
-    $('home-lang').addEventListener('click', openLang);
-    $('deck-lang').addEventListener('click', openLang);
-    $('lang-list').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-lang]');
-      if (b) { setLang(b.getAttribute('data-lang')); closeLang(); }
-    });
-    langSheet.addEventListener('cancel', function (e) { e.preventDefault(); closeLang(); });
-    langSheet.addEventListener('click', function (e) { if (e.target === langSheet) closeLang(); });
-
     /* ================= Screens ================= */
     var current = 'home';
     var scrolls = { home: 0, list: 0 };   /* like a native app, Home and the list come back where you left them */
@@ -1054,26 +964,23 @@
       var tile = id ? $('tiles').querySelector('[data-deck="' + id + '"]') : null;
       showScreen('home', tile || $('home-title'));
       letSleep();
-      offerInstallSoon();
     }
 
     /* ================= All words ================= */
     var searchBox = $('search');
     function searchText(w) {
-      var ur = w.tr && w.tr[lang().id];
-      return [w.word, w.meaning, ur && ur.meaning].concat((w.forms || []).map(function (f) { return f[1]; }), (w.family || []).map(function (f) { return f.word; })).filter(Boolean).join('\n').toLowerCase();
+      return [w.word, w.meaning].concat(w.find || []).join('\n').toLowerCase();
     }
     function found() {
       var q = searchBox.value.trim().toLowerCase();
       return !q ? WORDS : WORDS.filter(function (w) { return searchText(w).indexOf(q) !== -1; });
     }
-    function kind(type) { return type ? '<span class="kind k-' + esc(type.split(' ')[0]) + '">' + esc(type) + '</span>' : ''; }
     function renderList() {
       var list = found(), letter = '', html = '';
       list.forEach(function (w) {
         var l = w.word.charAt(0).toUpperCase();
         if (l !== letter) { html += (letter ? '</ul>' : '') + '<h2 class="list-letter">' + esc(l) + '</h2><ul class="list-words">'; letter = l; }
-        html += '<li><button type="button" class="list-word" data-word="' + esc(w.id) + '"><strong lang="en-GB">' + esc(w.word) + '</strong>' + kind(w.type) + '</button></li>';
+        html += '<li><button type="button" class="list-word" data-word="' + esc(w.id) + '"><strong lang="en-GB">' + esc(w.word) + '</strong></button></li>';
       });
       $('list-body').innerHTML = list.length ? html + '</ul>' : '<p class="list-none">' + (WORDS.length ? 'No words found.' : 'No words yet.') + '</p>';
       $('list-count').textContent = searchBox.value ? words(list.length) + ' found' : '';
@@ -1142,7 +1049,6 @@
       $('front-word').textContent = w.word;
       /* the size follows the longest part, so a long word still fits on one line */
       $('front-word').style.setProperty('--n', Math.max(5, w.word.split(/[\s-]/).reduce(function (n, p) { return Math.max(n, p.length); }, 0)));
-      $('front-ipa').textContent = w.ipa || '';
       $('front-say-it').textContent = w.sayIt || '';
       $('front-say').hidden = !canSpeak;
       $('deck-count').textContent = 'Card ' + (state.i + 1) + ' of ' + total;
@@ -1166,7 +1072,7 @@
       } catch (e) { return ''; }          /* a broken drawing must not stop the card */
     }
     function exampleHtml(w) {
-      var x = w.examples && w.examples[0];
+      var x = w.example;
       return x ? '<div class="example"><p lang="en-GB">' + esc(x).replace(/\*([^*]+)\*/g, '<mark>$1</mark>') + '</p>' + sayBtn(x.replace(/\*/g, ''), 'Hear this sentence') + '</div>' : '';
     }
     /* Nothing scrolls on the open card. The picture shrinks first (in the styles); if the text still does not fit, it gets
@@ -1183,12 +1089,11 @@
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitCard);
 
     function fillCard() {
-      var w = currentWord(), t = (w.tr && w.tr[lang().id]) || {};
+      var w = currentWord();
       openEl.innerHTML = pictureHtml(w) +
         '<div class="card-text">' +
-          '<div><button type="button" class="say-word" data-say="' + esc(w.word) + '" aria-label="' + esc(w.word) + '. Hear it again"><span class="word" lang="en-GB">' + esc(w.word) + '</span>' + (canSpeak ? '<span class="say-icon is-sm" aria-hidden="true">' + SOUND + '</span>' : '') + '</button>' +
-          '<div class="word-sub">' + kind(w.type) + (w.typeNote ? '<span class="word-note">' + esc(w.typeNote) + '</span>' : '') + '</div></div>' +
-          (w.meaning ? '<p class="meaning" lang="en-GB">' + esc(w.meaning) + '</p>' : '') + native(t.meaning, 'p', 'meaning') +
+          '<button type="button" class="say-word" data-say="' + esc(w.word) + '" aria-label="' + esc(w.word) + '. Hear it again"><span class="word" lang="en-GB">' + esc(w.word) + '</span>' + (canSpeak ? '<span class="say-icon is-sm" aria-hidden="true">' + SOUND + '</span>' : '') + '</button>' +
+          (w.meaning ? '<p class="meaning" lang="en-GB">' + esc(w.meaning) + '</p>' : '') +
           exampleHtml(w) +
         '</div>';
       openEl.setAttribute('aria-label', w.word + ': what it means');
@@ -1348,7 +1253,7 @@
     function goHome() { showHome(); stepBack(depth); }
     function goBack() { showList(currentWord() && currentWord().id); stepBack(1); }     /* from a deck to the list it came from */
     if (history.state && history.state.vb) { try { history.replaceState(null, ''); } catch (e) {} }  /* fresh start after a reload */
-    function dialogOpen() { return installSheet.hasAttribute('open') || langSheet.hasAttribute('open'); }
+    function dialogOpen() { return installSheet.hasAttribute('open'); }
     window.addEventListener('popstate', function (e) {
       var s = (e.state && e.state.vb) || 'home';
       depth = (e.state && e.state.depth) || 0;
@@ -1358,7 +1263,6 @@
         if (current !== s) pushEntry(current);
         return;
       }
-      if (langSheet.hasAttribute('open')) { closeLang(); if (current !== 'home') pushEntry(current); return; }   /* Back only closes the popup */
       if (installSheet.hasAttribute('open')) closeInstall('back');
       if (s === 'list') showList(state.deck && current === 'deck' && currentWord() ? currentWord().id : null);
       else if (current !== 'home' || s !== 'home') { if (s !== 'home') { depth = 0; try { history.replaceState(null, ''); } catch (x) {} } showHome(); }
@@ -1590,9 +1494,8 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && coach.step && coachEl.classList.contains('is-on')) coachFinish('esc'); });
 
     /* ================= Install popup and Done-screen hint (Android / desktop Chrome and Edge; iPhone and iPad) =================
-       Asked at most once a visit, at a calm moment, never mid-deck: either the popup a few seconds after Home opens,
-       or, if a deck is finished first, a "Get the app" hint under the Done screen's choices (a happy moment;
-       tapping it opens the same popup). Asked again only after a growing wait since the last ask: 2 days, then 5, 10,
+       Nothing ever pops up by itself. There is a button on Home and, at most once a visit, a "Get the app" hint under the
+       Done screen's choices; tapping either opens the popup. Asked again only after a growing wait since the last ask: 2 days, then 5, 10,
        then every 21.
 
        Never asked once the app is installed. How that is known:
@@ -1605,8 +1508,7 @@
          If Chrome later offers an install after all (the app was removed), that "already added" is forgotten.
        iPhone and iPad have no install dialog, so the popup explains Share → Add to Home Screen instead. */
     var installEvt = null;
-    var installTimer = 0;
-    var installShownThisVisit = false;   /* popup or Done hint already offered this visit */
+    var installShownThisVisit = false;   /* already offered this visit */
     var askCountedThisVisit = false;     /* this visit's ask is already counted in vb.installAsks */
     var installedHere = false;           /* installed, as far as this browser can tell (appinstalled, related apps) */
     var doneHintLive = false;            /* the Done hint was offered this visit and not answered yet */
@@ -1635,15 +1537,6 @@
       var asks = store.get('vb.installAsks', { n: 0, at: 0 });
       store.set('vb.installAsks', { n: (asks.n || 0) + 1, at: Date.now() });
     }
-    function offerInstallSoon() {
-      clearTimeout(installTimer);
-      if (!canOfferInstall()) return;
-      installTimer = setTimeout(function () {
-        /* never interrupt a deck: it waits for Home */
-        if (current !== 'home' || dialogOpen() || !canOfferInstall()) return;
-        showInstallSheet('popup');
-      }, 3000);
-    }
     function installHow() { return installEvt ? 'prompt' : isIOS ? 'ios' : 'menu'; }
     function showInstallSheet(from) {
       installShownThisVisit = true;
@@ -1671,7 +1564,6 @@
     var homeInstall = $('home-install');
     homeInstall.hidden = isStandalone();
     homeInstall.addEventListener('click', function () {
-      clearTimeout(installTimer);
       if (!dialogOpen()) showInstallSheet('footer');
     });
     /* Done-screen hint: called each time the Done screen opens */
@@ -1681,8 +1573,7 @@
       doneInstall.hidden = !show;
       if (!show || doneHintLive) return;
       doneHintLive = true;
-      installShownThisVisit = true;   /* the Home popup will not follow this visit */
-      clearTimeout(installTimer);
+      installShownThisVisit = true;
       countAsk();                     /* seen counts as asked, so an ignored hint also waits before coming back */
       var how = installHow();
       $('done-install-go').textContent = how === 'prompt' ? 'Install' : 'How';
@@ -1706,11 +1597,10 @@
       homeInstall.hidden = true;
     }
     window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();                          /* our own popup asks instead, at a calm moment */
+      e.preventDefault();                          /* our own button asks instead */
       installEvt = e;
       installedHere = false;
       store.set('vb.installHave', false);          /* the browser says it is not installed, whatever was said before */
-      offerInstallSoon();
     });
     $('install-go').addEventListener('click', function () {
       var evt = installEvt;
@@ -1781,9 +1671,7 @@
     });
 
     /* ================= Start ================= */
-    renderLang();
     renderHome();
-    if (langId === 'ur' && document.fonts && document.fonts.load) document.fonts.load('500 20px "Noto Nastaliq Urdu"', 'اردو').catch(function () {});
 
     /* Launch splash: stays until the fonts are in (at most 1.5 s), and at least 0.7 s after the page
        started loading so the book never just flickers. Then it fades and the status bar takes the screen's own colour. */
@@ -1796,12 +1684,10 @@
           if (current === 'home' || current === 'list') themeMeta.setAttribute('content', GROUND);
           splash.classList.add('is-gone');
           setTimeout(function () { splash.remove(); }, 400);
-          if (!langId) openLang();       /* first visit: which language for the explanations? */
         }, Math.max(0, 700 - performance.now()));
       });
     })();
 
-    if (isIOS) offerInstallSoon();
     if (isStandalone() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});   /* keep the progress when the phone runs low on space */
 
     /* A phone keeps an installed app open for days: when it comes back to Home, show what is due today */

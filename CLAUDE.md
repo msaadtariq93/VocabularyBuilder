@@ -6,6 +6,10 @@ A vocabulary app for one adult learner. `README.md` lists the files.
 
 The owner wants the simplest possible screens and content that is easy to learn. **The open card shows only a picture, the word, a short meaning and one example, and it never scrolls, on any screen.** Do not add sections, tabs, "more" buttons or extra text to it. If something does not fit, shorten the words.
 
+- Nothing pops up by itself.
+- No technical details: no pronunciation symbols, no noun or verb labels, no grammar.
+- English only. The owner took Urdu out of this version. If it is ever asked for again, it means only the word itself in Urdu (one or two words on the card), never sentences, buttons or a language setting.
+
 ## Always
 
 - Never deploy, publish or push until the owner asks. Commit here.
@@ -22,8 +26,8 @@ A message that is only words or phrases means "add these". Do not ask for confir
 
 1. Fix obvious spelling mistakes and say so. If a word is already in the app, say so and do not add it twice.
 2. If the sentence where the word was found is included, use that meaning. Otherwise use the most common one.
-3. Check the facts, write the card in English and Urdu, and draw the picture. The whole message gets one new batch number.
-4. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap, in English and Urdu.
+3. Check the facts, write the card, and draw the picture. The whole message gets one new batch number.
+4. Run `node tools/check-words.js`. Then look at each new card at phone size (375 x 812), before and after the tap.
 5. Reply with a short list: each word, its meaning in one line, and anything you are unsure of. Commit.
 
 With many words, work in groups of about 10. Do not lower the quality of the drawings to go faster.
@@ -32,28 +36,21 @@ With many words, work in groups of about 10. Do not lower the quality of the dra
 
 British English, in plain words that are easier than the word itself. **Accuracy matters most, because the owner will learn whatever the card says.**
 
-- Check the meaning, pronunciation, forms and origin in a trusted dictionary (Cambridge, Oxford Learner's, Merriam-Webster), not from memory. Those sites may refuse to open directly; do not work around that. Search results limited to those sites usually show enough. Longman and Wiktionary are useful second sources, and Rekhta for Urdu.
+- Check the meaning, pronunciation and forms in a trusted dictionary (Cambridge, Oxford Learner's, Merriam-Webster), not from memory. Those sites may refuse to open directly; do not work around that. Search results limited to those sites usually show enough. Longman and Wiktionary are useful second sources.
 - Write the meanings and examples yourself. Do not copy them.
-- Never invent a form, a relative or an origin. Leave it out. If a memory trick is not the real origin, call it a memory trick.
+- Never invent a form. Leave it out.
 - If something could not be checked, tell the owner which word and what.
 
 ```js
 {
-  id: 'procrastinate', word: 'procrastinate', type: 'verb',   // noun, verb, adjective, adverb, phrase, idiom, phrasal verb
-  typeNote: 'past of “shy”',           // only when the headword is not the basic form
-  ipa: '/prəˈkræstɪneɪt/', sayIt: 'pruh-KRAS-ti-nayt',
+  id: 'procrastinate', word: 'procrastinate', sayIt: 'pruh-KRAS-ti-nayt',
   added: '2026-01-31', batch: 1,
   meaning: 'One short sentence, at most 60 letters.',
-  examples: ['One everyday sentence with the word in *stars*, at most 65 letters.'],   // it should match the picture
-  forms: [['Today I', 'procrastinate'], ...],                 // [label, form]: only for the search, not shown
-  alt: 'What the picture shows, without the word itself.',
-  tr: { ur: { meaning: 'The same meaning in Urdu, at most 60 letters.' } }
+  example: 'One everyday sentence with the word in *stars*, at most 65 letters.',   // it should match the picture
+  find: ['procrastinates', 'procrastinated', 'procrastination'],   // other forms, only for the search
+  alt: 'What the picture shows, without the word itself.'
 }
 ```
-
-- **Forms.** They let the search find *shied* from "shy". Verb: present, he/she, past, past participle, -ing (take care with irregular verbs). Noun: singular and plural. Adjective and adverb: the more/most forms, if people really use them. Copy the labels from words already in the app.
-- **Urdu.** Write natural, everyday Urdu, not word for word.
-- The first three words also have a word family, similar words, notes and more examples, from an earlier and fuller card. They are kept in `words.js` but not shown. New words do not need them.
 
 ## Pictures
 
@@ -79,4 +76,4 @@ Helpers: `fkPerson(x, groundY, look)` draws a person and `who('sara', { mouth: '
 
 ## When the app itself changes
 
-Check a phone (375 x 812), a phone sideways (812 x 375) and a tablet (768 x 1024), in both languages: nothing cut off, and the whole open card visible with no scrolling. Check a small phone (360 x 560) too. Walk through Home, a card, the tap, sliding, both answers, Done, Back and search. After one visit, the app must open and show every word with the server off. No console errors.
+Check a phone (375 x 812), a phone sideways (812 x 375) and a tablet (768 x 1024): nothing cut off, and the whole open card visible with no scrolling. Check a small phone (360 x 560) too. Walk through Home, a card, the tap, sliding, both answers, Done, Back and search. After one visit, the app must open and show every word with the server off. No console errors.
