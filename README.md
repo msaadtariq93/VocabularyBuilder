@@ -27,7 +27,7 @@ How to write a word and draw its picture is in `CLAUDE.md`.
 - **Name.** "My Word Cards" is a working name. To change it, search for it in `index.html`, `manifest.webmanifest` and this file.
 - **On the device.** Everything is kept under `vb.` (chosen language, progress, tips already seen). Nothing is sent anywhere except the visit counts below.
 - **Analytics.** Google Analytics `G-99PCLQTB0Q`, made for this app only. It loads only on `msaadtariq.com`, never on a local preview, and the app does not need it.
-- **Practice days.** "I know it" brings a word back after 1, 3, 7, 14 and then 30 days. "Still learning" brings it back tomorrow. Pressing "I know it" before a word is due does not move it further on.
+- **Practice days.** "Know" brings a word back after 1, 3, 7, 14 and then 30 days. "Again" brings it back tomorrow. Pressing "Know" before a word is due does not move it further on.
 
 ## Credits
 

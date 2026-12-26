@@ -486,14 +486,14 @@
     .answers.is-off { visibility: hidden; opacity: 0; }
     .answer-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 64px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-pill);
-      background: var(--c-surface); box-shadow: var(--sticker) rgba(14,22,64,.22); font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.1; cursor: pointer;
+      background: var(--c-surface); box-shadow: var(--sticker) rgba(14,22,64,.22); font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; cursor: pointer;
       transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
     }
     :where(.app) .answer-btn { color: var(--c-ink); }
     .answer-btn.is-know { background: var(--c-ink); color: #FFFFFF; box-shadow: var(--sticker) var(--c-ink-shadow); }
     .answer-btn .od-icon { --od-icon-size: 24px; }
     .answer-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(14,22,64,.3); }
-    @media (max-width: 359px) { .answer-btn { font-size: 16px; } .answer-btn .od-icon { --od-icon-size: 20px; } }
+    @media (max-width: 359px) { .answer-btn { font-size: 20px; } .answer-btn .od-icon { --od-icon-size: 20px; } }
 
     /* ---------- done ---------- */
     .done-body { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding: var(--sp-8) var(--sp-6); text-align: center; }
@@ -766,7 +766,7 @@
                   <!-- Always-there way to get the app, hidden once installed -->
                   <button type="button" class="small-pill is-solid" id="home-install">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-                    Get the app
+                    Install
                   </button>
                 </div>
               </footer>
@@ -822,8 +822,8 @@
             </div>
 
             <footer class="answers is-off" id="answers">
-              <button type="button" class="answer-btn" id="still-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Still learning</button>
-              <button type="button" class="answer-btn is-know" id="know-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> I know it</button>
+              <button type="button" class="answer-btn" id="still-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg> Again</button>
+              <button type="button" class="answer-btn is-know" id="know-btn"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Know</button>
             </footer>
           </section>
 
@@ -833,7 +833,7 @@
             <div class="od-scroll done-body">
               <div class="done-mark" aria-hidden="true"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
               <h1 class="done-title" id="done-title" tabindex="-1">All done!</h1>
-              <!-- up to two choices: this round's "Still learning" words again, and another deck -->
+              <!-- up to two choices: this round's "Again" words again, and another deck -->
               <div class="done-choices">
                 <button type="button" class="cat-tile done-next" id="done-again" hidden></button>
                 <button type="button" class="cat-tile done-next" id="done-other"></button>
@@ -861,7 +861,7 @@
           <h2 class="install-title" id="install-title">Get the app</h2>
           <p class="install-text" id="install-text"></p>
           <div class="install-actions">
-            <button type="button" class="install-later" id="install-later">Not now</button>
+            <button type="button" class="install-later" id="install-later">Later</button>
             <button type="button" class="install-go" id="install-go">Install</button>
           </div>
         </dialog>
@@ -900,7 +900,7 @@
       practise: { id: 'practise', name: 'Practise today', crayon: 'grass', art: 'practise', words: dueWords },
       fresh: { id: 'fresh', name: 'New words', crayon: 'sun', art: 'fresh', words: function () { return (window.VOCAB_WORDS || []).filter(function (w) { return byId[w.id] === w && (w.batch || 0) === LAST_BATCH; }); } },
       all: { id: 'all', name: 'All words', crayon: 'ocean', art: 'all', words: function () { return WORDS; } },
-      again: { id: 'again', name: 'Still learning', crayon: 'coral', art: 'again', words: function () { return state.still.map(function (id) { return byId[id]; }); } }
+      again: { id: 'again', name: 'Again', crayon: 'coral', art: 'again', words: function () { return state.still.map(function (id) { return byId[id]; }); } }
     };
 
     /* ================= Storage (falls back to memory) =================
@@ -924,9 +924,9 @@
     }
 
     /* ================= When a word comes back =================
-       "I know it" brings a word back after 1 day, then 3, 7, 14 and 30 (and every 30 from then on).
-       "Still learning" puts it back to 1 day. step is the word's place in STEPS; due is a local day number.
-       "I know it" moves a word on only when it is due (or new), so going through a deck twice in a day changes nothing. */
+       "Know" brings a word back after 1 day, then 3, 7, 14 and 30 (and every 30 from then on).
+       "Again" puts it back to 1 day. step is the word's place in STEPS; due is a local day number.
+       "Know" moves a word on only when it is due (or new), so going through a deck twice in a day changes nothing. */
     var STEPS = [1, 3, 7, 14, 30];
     var progress = store.get('vb.progress', {});
     if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};
@@ -960,7 +960,7 @@
     var SOUND = $('front-say').innerHTML;
     $('home-title').textContent = APP_NAME;
 
-    /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Still learning" this round */
+    /* deck: what is open ({ id, name, crayon }); words: its words in order; still: ids answered "Again" this round */
     var state = { deck: null, words: [], i: 0, revealed: false, still: [], parent: 'home' };
 
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1527,9 +1527,9 @@
       var s = coach.step;
       var isShort = document.documentElement.clientHeight < 480;
       coachStill();
-      $('coach-skip').textContent = s === 3 ? 'Got it' : 'Skip';
+      $('coach-skip').textContent = s === 3 ? 'OK' : 'Skip';
       $('coach-text').textContent = s === 1 ? 'Try to remember the meaning, then tap the ? to check'
-                                  : s === 2 ? 'Tap your answer. It decides when the word comes back'
+                                  : s === 2 ? 'Tap \u201cAgain\u201d to practise it more, or \u201cKnow\u201d if you know it'
                                   : (isShort ? 'Slide the card left or right' : 'Slide to move between cards: left for next, right to go back');
       coachTip.className = 'coach-tip' + (isShort ? ' is-compact' : '');
       /* step 1 lights up the ?; step 2 points at the two answers; step 3 lights up the whole card */
@@ -1621,8 +1621,8 @@
          that event came this visit. That is proof, not a guess. appinstalled stops it for the rest of the visit;
        - Android Chrome: getInstalledRelatedApps also reports the installed app (manifest related_applications);
        - iPhone and iPad: Safari has no way to tell (the home-screen app keeps its own separate storage), so the
-         popup there has "Already added": one tap and it never asks on this browser again (vb.installHave).
-         If Chrome later offers an install after all (the app was removed), that "already added" is forgotten.
+         popup there has "Installed": one tap and it never asks on this browser again (vb.installHave).
+         If Chrome later offers an install after all (the app was removed), that "Installed" is forgotten.
        iPhone and iPad have no install dialog, so the popup explains Share → Add to Home Screen instead. */
     var installEvt = null;
     var installShownThisVisit = false;   /* already offered this visit */
@@ -1640,7 +1640,7 @@
       var wait = ASK_AGAIN_DAYS[Math.min(asks.n || 0, ASK_AGAIN_DAYS.length - 1)];
       return Date.now() - (asks.at || 0) >= wait * 86400000;
     }
-    /* not installed: proven on Chrome/Edge (the install offer came), assumed on iPhone/iPad unless they said "Already added" */
+    /* not installed: proven on Chrome/Edge (the install offer came), assumed on iPhone/iPad unless they said "Installed" */
     function notInstalled() {
       if (isStandalone() || installedHere) return false;
       if (installEvt) return true;
@@ -1661,7 +1661,7 @@
       if (how === 'prompt') {
         $('install-text').textContent = 'Free, and it opens full screen with no browser bars. Works offline too.';
         $('install-go').textContent = 'Install';
-        $('install-later').textContent = 'Not now';
+        $('install-later').textContent = 'Later';
       } else {
         /* no install dialog to call: iPhone/iPad, or a browser that has not offered one, so explain the steps;
            we cannot see whether they did it, so they can tell us */
@@ -1669,7 +1669,7 @@
           ? 'Tap the Share button, then \u201cAdd to Home Screen\u201d. It opens full screen with no browser bars, and works offline.'
           : 'Open your browser menu, then choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d. It opens full screen and works offline.';
         $('install-go').textContent = 'OK';
-        $('install-later').textContent = 'Already added';
+        $('install-later').textContent = 'Installed';
       }
       installSheet.setAttribute('data-how', how);
       var asks = store.get('vb.installAsks', { n: 0, at: 0 });
@@ -1729,7 +1729,7 @@
     });
     $('install-later').addEventListener('click', function () {
       if (installSheet.getAttribute('data-how') === 'prompt') { closeInstall('later'); return; }
-      store.set('vb.installHave', true);           /* "Already added": never ask on this browser again */
+      store.set('vb.installHave', true);           /* "Installed": never ask on this browser again */
       closeInstall('already_added');
     });
     installSheet.addEventListener('cancel', function () { closeInstall('esc'); });
